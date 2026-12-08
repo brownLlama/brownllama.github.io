@@ -2,352 +2,324 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>brownLlama</title>
-    <link rel="shortcut icon" href="assets/favicon.ico" type="image/x-icon" />
+    <title>Sanu Maharjan · Data Analytics Engineer</title>
+    <meta
+      name="description"
+      content="Sanu Maharjan, a Data Analytics Engineer and physicist. I turn messy, scattered data into pipelines, models and dashboards a business can trust, on GCP with BigQuery, Dataform, Python, SQL and LLMs."
+    />
+    <meta name="theme-color" content="#2e3440" />
+    <link rel="icon" href="assets/favicon.ico" type="image/x-icon" />
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Kanit:wght@800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
-    <!-- Bootstrap Icon-->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.6.1/font/bootstrap-icons.css"
-    />
-    <!-- Animate CSS -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
-    />
-
-    <!-- SplideJs Styles -->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@splidejs/splide@3.2.1/dist/css/splide.min.css"
-    />
-    <!-- App Styles -->
-    <link rel="stylesheet" href="styles/app.css" />
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="styles/main.css" />
   </head>
   <body>
-    <header class="header">
-      <div class="animate__animated animate__slideInDown">
-        <div class="container">
-          <h1 class="header__logo">
-            <a href="/">
-              <img
-                src="assets/favicon.ico"
-                alt="Your Site Logo"
-                width="64"
-                height="64"
-              />
-            </a>
-          </h1>
-          <nav class="navigation">
-            <ul>
-              <li><a href="#portfolio" style="color: #676cdb">Portfolio</a></li>
-              <li><a href="#about" style="color: #676cdb">About</a></li>
-              <li><a href="#contact" style="color: #676cdb">Contact</a></li>
-            </ul>
-            <a class="btn btn--main" href="assets/resume.pdf" download>
-              <i class="bi bi-download"></i> Resume
-            </a>
-          </nav>
-          <div class="header__resume">
-            <a class="btn btn--main" href="assets/resume.pdf" download>
-              <i class="bi bi-download"></i> Resume
-            </a>
-          </div>
-          <div class="header__mobile">
-            <button id="navigation-button">
-              <i class="bi bi-list"></i>
-            </button>
-          </div>
-        </div>
+    <!-- scroll progress = a pasture; the llama walks it as you read -->
+    <div class="trail" aria-hidden="true">
+      <div class="progress"></div>
+      <div class="scroll-llama" id="scroll-llama"><span data-llama></span></div>
+    </div>
+
+    <header class="nav">
+      <div class="container nav__inner">
+        <a href="#top" class="nav__logo" aria-label="Sanu Maharjan, back to top">
+          <span class="nav__mark" data-llama></span>
+          <span class="nav__name">sanu<span>.</span>maharjan</span>
+        </a>
+        <nav class="nav__links" id="nav-links" aria-label="Primary">
+          <a href="#problems">What I fix</a>
+          <a href="#about">About</a>
+          <a href="#query">Query me</a>
+          <a href="#experience">Experience</a>
+          <a href="#contact">Contact</a>
+          <a class="btn btn--ghost btn--sm" href="assets/resume.pdf" download>CV ↓</a>
+        </nav>
+        <button class="nav__toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <span></span><span></span>
+        </button>
       </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero__wrapper">
-          <h1 class="hero__title animate__animated animate__slideInDown">
-            UNVEILING PATTERNS IN DATA:<br />
-            A PHYSICIST'S PERSPECTIVE
-          </h1>
-          <p class="hero__content animate__animated animate__slideInDown">
-            I'm a physicist who's transformed into a data maestro, sculpting
-            actionable insights and engineering data-driven solutions that
-            transcend boundaries. In the realm of data analysis and engineering,
-            I'm the architect of innovation, weaving raw information into the
-            fabric of tomorrow's possibilities.
-          </p>
+    <!-- Lineage graph: section progress, styled like a Dataform/dbt DAG -->
+    <nav class="lineage" aria-label="Section progress">
+      <span class="lineage__fill" aria-hidden="true"></span>
+      <ol>
+        <li><a href="#top"><i></i>src_raw_data</a></li>
+        <li><a href="#problems"><i></i>stg_problems</a></li>
+        <li><a href="#about"><i></i>dim_sanu</a></li>
+        <li><a href="#query"><i></i>int_query_me</a></li>
+        <li><a href="#experience"><i></i>fct_experience</a></li>
+        <li><a href="#contact"><i></i>mart_contact</a></li>
+      </ol>
+    </nav>
 
-          <div
-            class="hero__img"
-            style="background-image: url(&quot;assets/curve.png&quot;)"
-          >
-            <div class="hero__imgCircle animate__animated animate__slideInUp">
-              <img src="assets/profile_image.jpg" alt="Profile Picture" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Portfolio Section -->
-    <section
-      class="section animate__animated animate__slideInUp"
-      id="portfolio"
-    >
-      <div class="container">
-        <div class="section__header section__header--center">
-          <h2 class="section__title">Portfolio</h2>
-          <p class="section__subtitle">See my latest work</p>
-        </div>
-        <div class="portfolio">
-          <div class="portfolio__box">
-            <div class="portfolio__img">
-              <img src="assets/portfolio-01.jpg" alt="Portfolio Items" />
-            </div>
-            <div class="portfolio__info">
-              <h3 class="portfolio__title">Pied Piper</h3>
-              <p class="portfolio__content">
-                Lorem ipsum dolor sit amet consectetur, adipisicing elit.
-                Architecto dignissimos pariatur dolor vitae assumenda, porro
-                quaerat corporis quos placeat a alias molestiae, totam, dolore
-                cum perspiciatis. Voluptate dolorem doloremque nobis.
-              </p>
-              <a class="portfolio__link" href="#"
-                >See Work <i class="bi bi-arrow-right"></i
-              ></a>
-            </div>
-          </div>
-          <div class="portfolio__box">
-            <div class="portfolio__img">
-              <img src="assets/portfolio-02.jpg" alt="Portfolio Items" />
-            </div>
-            <div class="portfolio__info">
-              <h3 class="portfolio__title">Web Design and Data Analysis</h3>
-              <p class="portfolio__content">
-                I have collaborated with a diverse clientele to conceptualize
-                and execute website design and development projects.
-                Additionally, I have engaged with clients in data analysis
-                endeavors, constructing comprehensive pipelines utilizing the
-                Google Cloud Platform, incorporating tools such as BigQuery,
-                Dataform, Compute Engine, and Airbyte. My proficiency extends to
-                leveraging LookerStudio to craft insightful dashboards tailored
-                to meet the specific needs of clients.
-              </p>
-              <!-- <a class="portfolio__link" href="#" -->
-              <!--   >See Work <i class="bi bi-arrow-right"></i -->
-              <!-- ></a> -->
-            </div>
-          </div>
-          <div class="portfolio__box">
-            <div class="portfolio__img">
-              <img src="assets/portfolio-04.jpg" alt="Portfolio Items" />
-            </div>
-            <div class="portfolio__info">
-              <h3 class="portfolio__title">Accern Service</h3>
-              <p class="portfolio__content">
-                Lorem ipsum dolor sit amet consectetur, adipisicing elit.
-                Architecto dignissimos pariatur dolor vitae assumenda, porro
-                quaerat corporis quos placeat a alias molestiae, totam, dolore
-                cum perspiciatis. Voluptate dolorem doloremque nobis.
-              </p>
-              <a class="portfolio__link" href="#"
-                >See Work <i class="bi bi-arrow-right"></i
-              ></a>
-            </div>
-          </div>
-          <div class="portfolio__box">
-            <div class="portfolio__img">
-              <img src="assets/portfolio-03.jpg" alt="Portfolio Items" />
-            </div>
-            <div class="portfolio__info">
-              <h3 class="portfolio__title">Llama Brown Nvim</h3>
-              <p class="portfolio__content">
-                Welcome to "Brown Llama 🦙" - my cozy corner of Neovim! After
-                lots of tinkering, I've crafted this personalized setup to keep
-                things simple and fun. Join me in the world of efficient,
-                personalized coding!
-              </p>
-              <a
-                class="portfolio__link"
-                href="https://github.com/brownLlama/llama_nvim"
-                >See Work <i class="bi bi-arrow-right"></i
-              ></a>
-            </div>
-          </div>
-        </div>
-        <!-- <div class="section__footer">
-          <a href="#contact">
-            Ask for More Projects
-            <i class="bi bi-arrow-right"></i>
-          </a>
-        </div> -->
-      </div>
-    </section>
-
-    <!-- About Me Section -->
-    <section class="section" id="about">
-      <div class="container">
-        <div class="about">
-          <div class="about__left">
-            <div class="section__header">
-              <h2 class="section__title">About</h2>
-              <p class="section__subtitle">Few things about me</p>
-            </div>
-            <p class="about__bio">
-              I am a physicist who has specialized in data analysis and
-              engineering, with a strong emphasis on Google Cloud Platform
-              (BigQuery, Dataform, Compute Engine, Cloud Storage, Cloud
-              Function, Cloud Run and LookerStudio). At my core, I'm a problem
-              solver, and I thrive on using my expertise in SQL, Python, and
-              Linux to create and maintain data pipelines, conduct in-depth data
-              analysis, and delve into the world of data engineering.<br /><br />
-
-              My journey combines my passion for physics, my reserved nature as
-              a physics enthusiast, and my natural ability to communicate
-              effectively. I'm on a mission to bridge the gap between complex
-              concepts and clear understanding. Join me as I navigate the
-              intricate realm of data and technology, bringing my analytical
-              skills and my love for exploration to the forefront. <br /><br />
-
-              My knowledge and experience encompass various mathematical and
-              statistical models, gained through hands-on projects in data
-              analysis using Python, SQL, and LookerStudio. I pride myself on
-              excellent presentation skills and proficiency in data
-              visualization. <br />
+    <main>
+      <!-- ============ HERO ============ -->
+      <section class="hero" id="top">
+        <div class="container hero__grid">
+          <div class="hero__copy">
+            <p class="status mono reveal"><span class="status__dot"></span>Data Analytics Engineer · Neu-Ulm, Germany</p>
+            <h1 class="hero__title reveal">Messy data in.<br /><em>Clear decisions out.</em></h1>
+            <p class="hero__lead reveal">
+              I'm <strong>Sanu Maharjan</strong>, a physicist turned data engineer. I build the
+              pipelines, models and dashboards that turn scattered, unreliable data into numbers
+              your team can actually trust. I work on Google Cloud with Python, SQL and some help from LLMs.
             </p>
-            <h4 class="about__skillsTitle">Skills</h4>
-            <ul class="about__skillsList">
-              <li>Google Cloud Platform</li>
-              <li>SQL</li>
-              <li>Python</li>
-              <li>Bash</li>
-              <li>Git</li>
-              <li>Docker</li>
-              <li>Markdown</li>
-              <li>Latex</li>
-            </ul>
-            <br />
-            <br />
-            <h4 class="about__skillsTitle">Tools</h4>
-            <ul class="about__skillsList">
-              <li>VSCode</li>
-              <li>NeoVim</li>
-              <li>Linux</li>
-              <li>GitHub</li>
-              <li>GitLab</li>
+            <div class="hero__cta reveal">
+              <a class="btn btn--primary" href="#problems">See what I fix</a>
+              <a class="btn btn--ghost" href="#query">Query my CV <span class="mono">sql&gt;</span></a>
+            </div>
+            <ul class="hero__stack mono reveal" aria-label="Core stack">
+              <li>BigQuery</li><li>Dataform</li><li>Cloud Run</li><li>Python</li><li>SQL</li><li>Looker Studio</li><li>LLMs</li>
             </ul>
           </div>
-          <div class="about__right">
-            <img src="assets/avatar.png" alt="Profile Picture" v />
+
+          <figure class="demo reveal" aria-label="Animated demo: a messy table gets cleaned, modelled and served as a chart">
+            <div class="demo__bar">
+              <span class="demo__lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="demo__file mono" id="demo-file">raw_orders.csv</span>
+              <span class="demo__status mono" id="demo-status">loading…</span>
+            </div>
+            <ol class="demo__steps mono" id="demo-steps">
+              <li>extract</li><li>clean</li><li>model</li><li>serve</li>
+            </ol>
+            <div class="demo__body" id="demo-body"></div>
+            <figcaption class="demo__caption mono" id="demo-caption">// what I do all day, in 15 seconds</figcaption>
+            <div class="demo__llama" id="demo-llama" aria-hidden="true"><span data-llama></span></div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============ PROBLEMS ============ -->
+      <section class="section" id="problems">
+        <div class="container">
+          <header class="section__head reveal">
+            <p class="kicker mono">-- models/stg_problems.sql</p>
+            <h2>Sound familiar? <em>I fix that.</em></h2>
+            <p class="section__lead">
+              These are the data problems I've solved for publishers and analytics clients. If
+              one of them keeps your team up at night, we should talk.
+            </p>
+          </header>
+
+          <div class="problems">
+            <article class="problem reveal">
+              <p class="problem__pain"><span class="pill pill--bad mono">before</span><s>“Our data lives in a dozen tools that never talk to each other.”</s></p>
+              <p class="problem__fix"><span class="pill pill--good mono">after</span>One BigQuery warehouse fed by Python extractors and Airbyte, refreshed on schedule.</p>
+              <ul class="stack mono"><li>Python</li><li>Airbyte</li><li>BigQuery</li></ul>
+            </article>
+            <article class="problem reveal">
+              <p class="problem__pain"><span class="pill pill--bad mono">before</span><s>“Every Monday someone spends hours rebuilding the same report.”</s></p>
+              <p class="problem__fix"><span class="pill pill--good mono">after</span>Automated pipelines, scheduled reports and alerts that run before anyone logs in.</p>
+              <ul class="stack mono"><li>Cloud Run</li><li>Scheduler</li><li>Workflows</li></ul>
+            </article>
+            <article class="problem reveal">
+              <p class="problem__pain"><span class="pill pill--bad mono">before</span><s>“Two dashboards show two different numbers, so nobody trusts either.”</s></p>
+              <p class="problem__fix"><span class="pill pill--good mono">after</span>Version-controlled, tested SQL models in Dataform as the single source of truth.</p>
+              <ul class="stack mono"><li>Dataform</li><li>SQL</li><li>Git</li></ul>
+            </article>
+            <article class="problem reveal">
+              <p class="problem__pain"><span class="pill pill--bad mono">before</span><s>“We have thousands of documents and can't query any of them.”</s></p>
+              <p class="problem__fix"><span class="pill pill--good mono">after</span>LLM agents that extract entities from unstructured text into clean, queryable tables.</p>
+              <ul class="stack mono"><li>LLMs</li><li>Python</li><li>BigQuery</li></ul>
+            </article>
+            <article class="problem reveal">
+              <p class="problem__pain"><span class="pill pill--bad mono">before</span><s>“Management wants answers, not another spreadsheet.”</s></p>
+              <p class="problem__fix"><span class="pill pill--good mono">after</span>Interactive Looker Studio and Power BI dashboards that people actually open.</p>
+              <ul class="stack mono"><li>Looker Studio</li><li>Power BI</li></ul>
+            </article>
+            <article class="problem reveal">
+              <p class="problem__pain"><span class="pill pill--bad mono">before</span><s>“We have no idea what next quarter looks like.”</s></p>
+              <p class="problem__fix"><span class="pill pill--good mono">after</span>Time-series forecasting on clean warehouse data, explained in plain language.</p>
+              <ul class="stack mono"><li>Python</li><li>ML</li><li>Airflow</li></ul>
+            </article>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Contact Section -->
-    <section class="section" id="contact">
-      <div class="container">
-        <div class="contact">
-          <div class="contact__left">
-            <div class="section__header">
-              <h2 class="section__title">Contact Me</h2>
-              <p class="section__subtitle">Reach out to me, 24/7</p>
-            </div>
-            <div class="contact__info">
-              <p>Email Me:</p>
-              <a href="mailto:">inbox.sanu@gmail.com</a>
-            </div>
+      <!-- ============ ABOUT ============ -->
+      <section class="section" id="about">
+        <div class="container">
+          <header class="section__head reveal">
+            <p class="kicker mono">-- models/dim_sanu.sql</p>
+            <h2>From physics lab to <em>data platform.</em></h2>
+          </header>
 
-            <div class="contact__info">
-              <p>Call Me:</p>
-              <a href="tel:">(+49) 179 41 292 43</a>
-            </div>
-
-            <div class="contact__info">
-              <p>Follow Me:</p>
-              <ul class="social">
-                <li>
-                  <a href="https://www.linkedin.com/in/sanu-maharjan/"
-                    ><i class="bi bi-linkedin"></i
-                  ></a>
-                </li>
-                <li>
-                  <a href="https://github.com/brownLlama/"
-                    ><i class="bi bi-github"></i
-                  ></a>
-                </li>
-                <li>
-                  <a href="https://medium.com/@datadice"
-                    ><i class="bi bi-medium"></i
-                  ></a>
-                </li>
-              </ul>
+          <div class="about">
+            <figure class="about__photo reveal">
+              <img src="assets/profile.jpg" alt="Portrait of Sanu Maharjan" width="609" height="900" loading="lazy" />
+            </figure>
+            <div class="about__text reveal">
+              <p>
+                I spent seven years studying physics at Universität Leipzig. My master's thesis was
+                on how oscillators fall into sync when they interact with a delay. It taught me to
+                model messy systems, to distrust a number until it has been tested, and to explain
+                complex things simply.
+              </p>
+              <p>
+                Since 2022 I've applied that in industry. At <strong>datadice</strong> I built GCP
+                data platforms for clients. Now at <strong>Verlag Nürnberger Presse</strong> I own
+                pipelines end to end: Python extractors, Dataform models, the dashboards the business
+                runs on, and LLM agents that turn unstructured text into data.
+              </p>
+              <dl class="facts mono">
+                <div><dt>based_in</dt><dd>Neu-Ulm, DE</dd></div>
+                <div><dt>speaks</dt><dd>English · German (C1)</dd></div>
+                <div><dt>editor</dt><dd><a href="https://github.com/brownLlama/llama_nvim" target="_blank" rel="noopener">Neovim, my own config ↗</a></dd></div>
+                <div><dt>off_duty</dt><dd>guitar · gardening · books · travel</dd></div>
+              </dl>
             </div>
           </div>
-          <div class="contact__right">
-            <form
-              class="contact__form"
-              action="mailto:inbox.sanu@gmail.com"
-              method="post"
-            >
-              <div class="contact__fields">
-                <label for="name">Name</label>
-                <input
-                  type="name"
-                  name="name"
-                  id="name"
-                  placeholder="Your Name"
-                />
+
+          <div class="lab reveal">
+            <div class="lab__copy">
+              <p class="kicker mono">lab_notebook / kuramoto.py</p>
+              <h3>Order from chaos.</h3>
+              <p>
+                Each dot is an oscillator ticking at its own speed. Couple them and they pull each
+                other into step. That's the physics from my thesis, and it's the job in data too:
+                get many independent sources to agree on one truth.
+              </p>
+              <div class="lab__controls">
+                <button class="btn btn--primary btn--sm" id="lab-toggle" aria-pressed="false">Couple ⇄</button>
+                <span class="lab__readout mono">sync&nbsp;r&nbsp;=&nbsp;<b id="lab-r">0.00</b> <span class="lab__herd" id="lab-herd"></span></span>
               </div>
-              <div class="contact__fields">
-                <label for="email">Email</label>
-                <input
-                  type="email"
-                  name="email"
-                  id="email"
-                  placeholder="Email Address"
-                />
-              </div>
-              <div class="contact__fields">
-                <label for="message">Message</label>
-                <textarea
-                  name="message"
-                  id="message"
-                  placeholder="Write Message..."
-                ></textarea>
-              </div>
-              <div class="contact__fields">
-                <button class="btn btn--main" type="submit">
-                  Send Message <i class="bi bi-arrow-right"></i>
-                </button>
-              </div>
+            </div>
+            <canvas class="lab__canvas" id="lab-canvas" width="320" height="320" role="img" aria-label="Kuramoto model: oscillators on a ring that synchronise when coupled"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ QUERY CONSOLE ============ -->
+      <section class="section" id="query">
+        <div class="container">
+          <header class="section__head reveal">
+            <p class="kicker mono">-- models/int_query_me.sql</p>
+            <h2>Don't just read my CV. <em>Query it.</em></h2>
+            <p class="section__lead">A tiny SQL engine over my CV. Click a query or write your own.</p>
+          </header>
+
+          <div class="console reveal">
+            <div class="console__bar mono">
+              <span class="demo__lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>project: <b>sanu-maharjan</b> · dataset: <b>cv</b></span>
+            </div>
+            <div class="console__chips" id="console-chips">
+              <button class="chip mono" data-q="SELECT * FROM experience;">experience</button>
+              <button class="chip mono" data-q="SELECT category, tools FROM skills;">skills</button>
+              <button class="chip mono" data-q="SELECT * FROM education;">education</button>
+              <button class="chip mono" data-q="SELECT * FROM certifications;">certifications</button>
+              <button class="chip mono" data-q="SELECT * FROM fun_facts;">fun_facts</button>
+              <button class="chip mono" data-q="SHOW TABLES;">show tables</button>
+              <button class="chip mono" data-q="SELECT * FROM llamas;">llamas 🦙</button>
+            </div>
+            <form class="console__input" id="console-form" autocomplete="off">
+              <label for="console-q" class="mono">sql&gt;</label>
+              <input id="console-q" class="mono" spellcheck="false" placeholder="SELECT * FROM experience;" />
+              <button class="btn btn--primary btn--sm" type="submit">Run ▸</button>
             </form>
+            <div class="console__out mono" id="console-out" aria-live="polite"></div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <footer class="footer">
-      <div class="footer__copyright">
-        <p>Hold Up. Llama be right back. &hearts;</p>
+      <!-- ============ EXPERIENCE ============ -->
+      <section class="section" id="experience">
+        <div class="container">
+          <header class="section__head reveal">
+            <p class="kicker mono">-- models/fct_experience.sql</p>
+            <h2>Where I've <em>shipped it.</em></h2>
+          </header>
+
+          <ol class="log">
+            <li class="log__item reveal">
+              <div class="log__meta mono"><span class="log__hash">a7f3c2e</span>2025-02 → now <span class="log__head">HEAD</span></div>
+              <h3>Data Engineer / Analyst <span>@ Verlag Nürnberger Presse</span></h3>
+              <ul>
+                <li>Designed and deployed ETL/ELT pipelines on GCP: Cloud Run, Scheduler, Workflows, Storage, BigQuery.</li>
+                <li>Built Python apps that load many sources into BigQuery, with data quality checks built in.</li>
+                <li>Wrote modular, version-controlled SQL models in Dataform.</li>
+                <li>Built Looker Studio and Power BI dashboards plus automated reporting and alerting, which cut a lot of manual work.</li>
+                <li>Built LLM-based agents that extract and structure entities from large unstructured datasets.</li>
+              </ul>
+            </li>
+            <li class="log__item reveal">
+              <div class="log__meta mono"><span class="log__hash">3e91b0d</span>2022-02 → 2025-01</div>
+              <h3>Data Analyst <span>@ datadice</span></h3>
+              <ul>
+                <li>Designed end-to-end cloud data pipelines on GCP: ingestion, transformation, orchestration, storage.</li>
+                <li>Brought diverse sources into a central warehouse with custom Python API scripts and Airbyte.</li>
+                <li>Cleaned and modelled data with SQL and Python, and orchestrated it with Apache Airflow.</li>
+                <li>Ran reproducible, containerised infrastructure with Docker.</li>
+                <li>Applied ML models for time-series forecasting.</li>
+              </ul>
+            </li>
+            <li class="log__item reveal">
+              <div class="log__meta mono"><span class="log__hash">0c4d7a1</span>2014 → 2021 <span class="log__tag">init</span></div>
+              <h3>B.Sc. &amp; M.Sc. Physics <span>@ Universität Leipzig</span></h3>
+              <ul>
+                <li>M.Sc. thesis: Oscillation and Synchronised Motion Induced by Delayed Interaction.</li>
+                <li>B.Sc. thesis: Optimisation of Tabletop MRE for Characterisation of Collagen and Heparin Gels.</li>
+              </ul>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============ CONTACT ============ -->
+      <section class="section contact" id="contact">
+        <div class="container contact__grid">
+          <div class="contact__copy reveal">
+            <p class="kicker mono">-- models/mart_contact.sql</p>
+            <h2 class="contact__title">Got messy data?<br /><em>Let's talk.</em></h2>
+            <p class="section__lead">
+              Send me the problem. I'll come back with a plan, and probably a pipeline.
+            </p>
+            <div class="contact__actions">
+              <a class="btn btn--primary btn--lg" href="mailto:inbox.sanu@gmail.com">inbox.sanu@gmail.com</a>
+              <button class="btn btn--ghost btn--lg" id="copy-email" type="button">Copy</button>
+            </div>
+            <ul class="social mono">
+              <li><a href="https://www.linkedin.com/in/sanu-maharjan/" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+              <li><a href="https://github.com/brownLlama/" target="_blank" rel="noopener">GitHub ↗</a></li>
+              <li><a href="assets/resume.pdf" download>CV (PDF) ↓</a></li>
+            </ul>
+          </div>
+
+          <div class="runlog mono reveal" id="runlog" aria-label="Pipeline run log">
+            <p class="runlog__cmd">$ dataform run --tags portfolio</p>
+            <p><span class="ok">✓</span> src_raw_data <span class="dots"></span> <span class="ok">ok</span></p>
+            <p><span class="ok">✓</span> stg_problems <span class="dots"></span> <span class="ok">6 fixed</span></p>
+            <p><span class="ok">✓</span> dim_sanu <span class="dots"></span> <span class="ok">ok</span></p>
+            <p><span class="ok">✓</span> int_query_me <span class="dots"></span> <span class="ok">ok</span></p>
+            <p><span class="ok">✓</span> fct_experience <span class="dots"></span> <span class="ok">4+ yrs</span></p>
+            <p><span class="ok">✓</span> llama_check <span class="dots"></span> <span class="ok">🦙 present</span></p>
+            <p><span class="wait">◌</span> mart_contact <span class="dots"></span> <span class="wait">waiting for you<span class="blink">_</span></span></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer mono">
+      <div class="pasture" id="pasture">
+        <button class="pasture__llama" id="pasture-llama" type="button" aria-label="A llama. Click it for a llama fact.">
+          <span class="pasture__flip"><span data-llama></span></span>
+          <span class="bubble" id="llama-bubble" role="status"></span>
+        </button>
       </div>
+      <p>© 2026 Sanu Maharjan · aka <a href="https://github.com/brownLlama" target="_blank" rel="noopener">brownLlama</a> · hand-built with HTML, CSS &amp; JS · Nord palette</p>
+      <p class="footer__hint">psst… type “llama” anywhere</p>
     </footer>
 
-    <!-- SplideJs v3 -->
-    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@3.2.1/dist/js/splide.min.js"></script>
-    <!-- Scroll Reveal -->
-    <script src="https://unpkg.com/scrollreveal"></script>
-    <!-- App Scripts -->
-    <script src="scripts/app.js"></script>
+    <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="scripts/main.js" defer></script>
   </body>
 </html>

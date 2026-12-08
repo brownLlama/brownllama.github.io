@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 · This page wandered off · Sanu Maharjan</title>
+    <link rel="icon" href="/assets/favicon.ico" type="image/x-icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/main.css" />
+    <style>
+      .lost {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 2rem;
+      }
+      .lost h1 {
+        color: var(--heading);
+        font-size: clamp(2.4rem, 7vw, 4.5rem);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+      }
+      .lost p {
+        max-width: 440px;
+        margin: 1.2rem auto 2rem;
+        color: var(--muted);
+      }
+      .lost__code {
+        color: var(--nord11);
+        font-size: 0.8rem;
+        max-width: none !important;
+        margin-bottom: 1rem;
+      }
+      .lost__field {
+        position: relative;
+        width: min(560px, 90vw);
+        height: 80px;
+        margin: 0 auto 2.5rem;
+        border-bottom: 1px dashed var(--nord2);
+        overflow: hidden;
+      }
+      .lost__llama {
+        position: absolute;
+        bottom: -1px;
+        width: 56px;
+        animation: wander 9s linear infinite;
+      }
+      .lost__llama .llama {
+        animation: turn 9s steps(1) infinite;
+      }
+      @keyframes wander {
+        0% { left: -60px; }
+        45% { left: calc(100% + 10px); }
+        50% { left: calc(100% + 10px); }
+        95% { left: -60px; }
+        100% { left: -60px; }
+      }
+      @keyframes turn {
+        0% { transform: scaleX(1); }
+        50% { transform: scaleX(-1); }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="lost">
+      <div>
+        <p class="lost__code mono">Error 404: Not found: Table sanu-maharjan:cv.this_page</p>
+        <h1>This page <em>wandered off.</em></h1>
+        <p>Even the best-trained llama gets lost sometimes. The one below has been looking for it ever since.</p>
+        <div class="lost__field" aria-hidden="true">
+          <div class="lost__llama is-walking">
+            <span class="llama">
+              <svg viewBox="0 0 64 64">
+                <g class="llama__legs">
+                  <rect class="leg leg--a" x="17" y="40" width="4.5" height="18" rx="2.2" />
+                  <rect class="leg leg--b" x="23.5" y="40" width="4.5" height="18" rx="2.2" />
+                  <rect class="leg leg--b" x="34" y="40" width="4.5" height="18" rx="2.2" />
+                  <rect class="leg leg--a" x="40.5" y="40" width="4.5" height="18" rx="2.2" />
+                </g>
+                <g class="llama__body">
+                  <ellipse class="fur" cx="13" cy="30" rx="3.2" ry="4.2" />
+                  <rect class="fur" x="12.5" y="26" width="35" height="17" rx="8.5" />
+                  <rect class="blanket" x="19" y="25.5" width="17" height="10" rx="2.5" />
+                  <rect class="stripe" x="19" y="29.5" width="17" height="2" />
+                  <g class="llama__head">
+                    <rect class="fur" x="39" y="10" width="9" height="26" rx="4.5" />
+                    <ellipse class="fur" cx="42.6" cy="5" rx="1.7" ry="4.6" />
+                    <ellipse class="fur" cx="46.4" cy="5" rx="1.7" ry="4.6" />
+                    <rect class="fur" x="40" y="7.5" width="17" height="9.5" rx="4.75" />
+                    <circle class="eye" cx="49.5" cy="11" r="1.4" />
+                    <circle class="cheek" cx="51" cy="14.3" r="1.3" />
+                    <path class="mouth" d="M54.5 14.2q1.4 .8 2.3 0" />
+                  </g>
+                </g>
+              </svg>
+            </span>
+          </div>
+        </div>
+        <a class="btn btn--primary" href="/">Take me back to the herd</a>
+      </div>
+    </main>
+  </body>
+</html>
