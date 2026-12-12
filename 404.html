@@ -4,13 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>404 · This page wandered off · Sanu Maharjan</title>
-    <link rel="icon" href="/assets/favicon.ico" type="image/x-icon" />
+    <link rel="icon" href="/assets/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400&display=swap"
       rel="stylesheet"
     />
+    <script>
+      try {
+        document.documentElement.setAttribute("data-theme", localStorage.getItem("theme") === "light" ? "light" : "dark");
+      } catch (e) {}
+    </script>
     <link rel="stylesheet" href="/styles/main.css" />
     <style>
       .lost {
@@ -33,7 +40,7 @@
         color: var(--muted);
       }
       .lost__code {
-        color: var(--nord11);
+        color: var(--red);
         font-size: 0.8rem;
         max-width: none !important;
         margin-bottom: 1rem;
@@ -43,7 +50,7 @@
         width: min(560px, 90vw);
         height: 80px;
         margin: 0 auto 2.5rem;
-        border-bottom: 1px dashed var(--nord2);
+        border-bottom: 1px dashed var(--border);
         overflow: hidden;
       }
       .lost__llama {

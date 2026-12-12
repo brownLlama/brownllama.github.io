@@ -6,18 +6,71 @@
     <title>Sanu Maharjan · Data Analytics Engineer</title>
     <meta
       name="description"
-      content="Sanu Maharjan, a Data Analytics Engineer and physicist. I turn messy, scattered data into pipelines, models and dashboards a business can trust, on GCP with BigQuery, Dataform, Python, SQL and LLMs."
+      content="Sanu Maharjan, a Data Analytics Engineer and physicist. I turn messy, scattered data into pipelines, models and dashboards a business can trust, on GCP with BigQuery, Dataform, Airflow, Python and SQL."
     />
+    <link rel="canonical" href="https://brownllama.github.io/" />
     <meta name="theme-color" content="#2e3440" />
-    <link rel="icon" href="assets/favicon.ico" type="image/x-icon" />
 
+    <!-- link previews (LinkedIn, Slack, email, X) -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Sanu Maharjan" />
+    <meta property="og:title" content="Sanu Maharjan · Data Analytics Engineer" />
+    <meta property="og:description" content="Messy data in. Clear decisions out. Pipelines, models and dashboards on GCP with BigQuery, Dataform, Airflow, Python and SQL." />
+    <meta property="og:url" content="https://brownllama.github.io/" />
+    <meta property="og:image" content="https://brownllama.github.io/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Sanu Maharjan, Data Analytics Engineer. Messy data in, clear decisions out." />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale:alternate" content="de_DE" />
+    <meta property="profile:first_name" content="Sanu" />
+    <meta property="profile:last_name" content="Maharjan" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sanu Maharjan · Data Analytics Engineer" />
+    <meta name="twitter:description" content="Messy data in. Clear decisions out. Pipelines, models and dashboards on GCP." />
+    <meta name="twitter:image" content="https://brownllama.github.io/assets/og-image.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Sanu Maharjan",
+        "jobTitle": "Data Analytics Engineer",
+        "url": "https://brownllama.github.io/",
+        "image": "https://brownllama.github.io/assets/profile.jpg",
+        "worksFor": { "@type": "Organization", "name": "Verlag Nürnberger Presse" },
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "Universität Leipzig" },
+        "knowsLanguage": ["en", "de"],
+        "knowsAbout": ["Analytics engineering", "Data engineering", "BigQuery", "Dataform", "SQL", "Python", "Google Cloud Platform", "Apache Airflow", "Airbyte", "Looker Studio", "Power BI"],
+        "sameAs": ["https://www.linkedin.com/in/sanu-maharjan/", "https://github.com/brownLlama"]
+      }
+    </script>
+
+    <link rel="icon" href="assets/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
-    <script>document.documentElement.classList.add("js");</script>
+    <!-- theme + language before first paint, so nothing flashes -->
+    <script>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add("js");
+        var theme = "dark",
+          lang = "en";
+        try {
+          theme = localStorage.getItem("theme") === "light" ? "light" : "dark";
+          lang = localStorage.getItem("lang") || "en";
+        } catch (e) {}
+        var q = /[?&]lang=(de|en)\b/.exec(location.search);
+        if (q) lang = q[1];
+        d.setAttribute("data-theme", theme);
+        d.lang = lang === "de" ? "de" : "en";
+      })();
+    </script>
     <link rel="stylesheet" href="styles/main.css" />
   </head>
   <body>
@@ -34,16 +87,23 @@
           <span class="nav__name">sanu<span>.</span>maharjan</span>
         </a>
         <nav class="nav__links" id="nav-links" aria-label="Primary">
-          <a href="#problems">What I fix</a>
-          <a href="#about">About</a>
-          <a href="#query">Query me</a>
-          <a href="#experience">Experience</a>
-          <a href="#contact">Contact</a>
-          <a class="btn btn--ghost btn--sm" href="assets/resume.pdf" download>CV ↓</a>
+          <a href="#about" data-i18n="nav.about">About</a>
+          <a href="#work" data-i18n="nav.work">Case files</a>
+          <a href="#experience" data-i18n="nav.experience">Experience</a>
+          <a href="#contact" data-i18n="nav.contact">Contact</a>
+          <a class="btn btn--ghost btn--sm" href="assets/resume.pdf" download data-i18n="nav.cv">CV ↓</a>
         </nav>
-        <button class="nav__toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
-          <span></span><span></span>
-        </button>
+        <div class="nav__tools">
+          <button class="tool tool--tldr mono" type="button" data-open-tldr aria-haspopup="dialog" title="The 30-second version">TL;DR</button>
+          <button class="tool mono" type="button" id="lang-toggle" aria-label="Auf Deutsch lesen" title="Deutsch / English">DE</button>
+          <button class="tool" type="button" id="theme-toggle" aria-label="Switch to light mode" title="Light / dark">
+            <svg class="tool__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></svg>
+            <svg class="tool__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+          </button>
+          <button class="nav__toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+            <span></span><span></span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -55,6 +115,7 @@
         <li><a href="#problems"><i></i>stg_problems</a></li>
         <li><a href="#about"><i></i>dim_sanu</a></li>
         <li><a href="#query"><i></i>int_query_me</a></li>
+        <li><a href="#work"><i></i>fct_case_files</a></li>
         <li><a href="#experience"><i></i>fct_experience</a></li>
         <li><a href="#contact"><i></i>mart_contact</a></li>
       </ol>
@@ -65,33 +126,39 @@
       <section class="hero" id="top">
         <div class="container hero__grid">
           <div class="hero__copy">
-            <p class="status mono reveal"><span class="status__dot"></span>Data Analytics Engineer · Neu-Ulm, Germany</p>
-            <h1 class="hero__title reveal">Messy data in.<br /><em>Clear decisions out.</em></h1>
-            <p class="hero__lead reveal">
+            <p class="status mono reveal"><span class="status__dot"></span><span data-i18n="hero.status">Data Analytics Engineer · Germany</span></p>
+            <h1 class="hero__title reveal" data-i18n="hero.title">Messy data in.<br /><em>Clear decisions out.</em></h1>
+            <p class="hero__lead reveal" data-i18n="hero.lead">
               I'm <strong>Sanu Maharjan</strong>, a physicist turned data engineer. I build the
               pipelines, models and dashboards that turn scattered, unreliable data into numbers
-              your team can actually trust. I work on Google Cloud with Python, SQL and some help from LLMs.
+              your team can actually trust, mostly on Google Cloud with SQL and Python.
             </p>
             <div class="hero__cta reveal">
-              <a class="btn btn--primary" href="#problems">See what I fix</a>
-              <a class="btn btn--ghost" href="#query">Query my CV <span class="mono">sql&gt;</span></a>
+              <a class="btn btn--primary" href="#work" data-i18n="hero.cta1">See my work</a>
+              <a class="btn btn--ghost" href="#query"><span data-i18n="hero.cta2">Query my CV</span> <span class="mono">sql&gt;</span></a>
             </div>
-            <ul class="hero__stack mono reveal" aria-label="Core stack">
-              <li>BigQuery</li><li>Dataform</li><li>Cloud Run</li><li>Python</li><li>SQL</li><li>Looker Studio</li><li>LLMs</li>
-            </ul>
+            <button class="hero__tldr mono reveal" type="button" data-open-tldr aria-haspopup="dialog">
+              <span class="hero__tldr-tag">--mode=tldr</span> <span data-i18n="hero.tldr">Recruiter? Get the 30-second version&nbsp;→</span>
+            </button>
+            <dl class="hero__stats reveal">
+              <div><dt class="mono">10+</dt><dd data-i18n="stat.1">client data platforms built</dd></div>
+              <div><dt class="mono">50+</dt><dd data-i18n="stat.2">Dataform models owned</dd></div>
+              <div><dt class="mono">~100 GB</dt><dd data-i18n="stat.3">of data processed a day</dd></div>
+              <div><dt class="mono">100+</dt><dd data-i18n="stat.4">people using my dashboards</dd></div>
+            </dl>
           </div>
 
           <figure class="demo reveal" aria-label="Animated demo: a messy table gets cleaned, modelled and served as a chart">
             <div class="demo__bar">
               <span class="demo__lights" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="demo__file mono" id="demo-file">raw_orders.csv</span>
+              <span class="demo__file mono" id="demo-file">raw_shearing_log.csv</span>
               <span class="demo__status mono" id="demo-status">loading…</span>
             </div>
             <ol class="demo__steps mono" id="demo-steps">
               <li>extract</li><li>clean</li><li>model</li><li>serve</li>
             </ol>
             <div class="demo__body" id="demo-body"></div>
-            <figcaption class="demo__caption mono" id="demo-caption">// what I do all day, in 15 seconds</figcaption>
+            <figcaption class="demo__caption mono" id="demo-caption" data-i18n="hero.caption">// what I do all day, in 15 seconds</figcaption>
             <div class="demo__llama" id="demo-llama" aria-hidden="true"><span data-llama></span></div>
           </figure>
         </div>
@@ -102,8 +169,8 @@
         <div class="container">
           <header class="section__head reveal">
             <p class="kicker mono">-- models/stg_problems.sql</p>
-            <h2>Sound familiar? <em>I fix that.</em></h2>
-            <p class="section__lead">
+            <h2 data-i18n="problems.title">Sound familiar? <em>I fix that.</em></h2>
+            <p class="section__lead" data-i18n="problems.lead">
               These are the data problems I've solved for publishers and analytics clients. If
               one of them keeps your team up at night, we should talk.
             </p>
@@ -111,34 +178,34 @@
 
           <div class="problems">
             <article class="problem reveal">
-              <p class="problem__pain"><span class="pill pill--bad mono">before</span><s>“Our data lives in a dozen tools that never talk to each other.”</s></p>
-              <p class="problem__fix"><span class="pill pill--good mono">after</span>One BigQuery warehouse fed by Python extractors and Airbyte, refreshed on schedule.</p>
+              <p class="problem__pain"><span class="pill pill--bad mono" data-i18n="pill.before">before</span><s data-i18n="p1.pain">“Our data lives in a dozen tools that never talk to each other.”</s></p>
+              <p class="problem__fix"><span class="pill pill--good mono" data-i18n="pill.after">after</span><span data-i18n="p1.fix">One BigQuery warehouse fed by Python extractors and Airbyte, refreshed on schedule.</span></p>
               <ul class="stack mono"><li>Python</li><li>Airbyte</li><li>BigQuery</li></ul>
             </article>
             <article class="problem reveal">
-              <p class="problem__pain"><span class="pill pill--bad mono">before</span><s>“Every Monday someone spends hours rebuilding the same report.”</s></p>
-              <p class="problem__fix"><span class="pill pill--good mono">after</span>Automated pipelines, scheduled reports and alerts that run before anyone logs in.</p>
+              <p class="problem__pain"><span class="pill pill--bad mono" data-i18n="pill.before">before</span><s data-i18n="p2.pain">“Every Monday someone spends hours rebuilding the same report.”</s></p>
+              <p class="problem__fix"><span class="pill pill--good mono" data-i18n="pill.after">after</span><span data-i18n="p2.fix">Automated pipelines, scheduled reports and alerts that run before anyone logs in.</span></p>
               <ul class="stack mono"><li>Cloud Run</li><li>Scheduler</li><li>Workflows</li></ul>
             </article>
             <article class="problem reveal">
-              <p class="problem__pain"><span class="pill pill--bad mono">before</span><s>“Two dashboards show two different numbers, so nobody trusts either.”</s></p>
-              <p class="problem__fix"><span class="pill pill--good mono">after</span>Version-controlled, tested SQL models in Dataform as the single source of truth.</p>
+              <p class="problem__pain"><span class="pill pill--bad mono" data-i18n="pill.before">before</span><s data-i18n="p3.pain">“Two dashboards show two different numbers, so nobody trusts either.”</s></p>
+              <p class="problem__fix"><span class="pill pill--good mono" data-i18n="pill.after">after</span><span data-i18n="p3.fix">Version-controlled, tested SQL models in Dataform as the single source of truth.</span></p>
               <ul class="stack mono"><li>Dataform</li><li>SQL</li><li>Git</li></ul>
             </article>
             <article class="problem reveal">
-              <p class="problem__pain"><span class="pill pill--bad mono">before</span><s>“We have thousands of documents and can't query any of them.”</s></p>
-              <p class="problem__fix"><span class="pill pill--good mono">after</span>LLM agents that extract entities from unstructured text into clean, queryable tables.</p>
-              <ul class="stack mono"><li>LLMs</li><li>Python</li><li>BigQuery</li></ul>
+              <p class="problem__pain"><span class="pill pill--bad mono" data-i18n="pill.before">before</span><s data-i18n="p4.pain">“Connecting one more data source takes forever.”</s></p>
+              <p class="problem__fix"><span class="pill pill--good mono" data-i18n="pill.after">after</span><span data-i18n="p4.fix">Airbyte connectors and reusable Python extractors. I've wired up 15+ sources this way.</span></p>
+              <ul class="stack mono"><li>Airbyte</li><li>Python</li><li>Docker</li></ul>
             </article>
             <article class="problem reveal">
-              <p class="problem__pain"><span class="pill pill--bad mono">before</span><s>“Management wants answers, not another spreadsheet.”</s></p>
-              <p class="problem__fix"><span class="pill pill--good mono">after</span>Interactive Looker Studio and Power BI dashboards that people actually open.</p>
+              <p class="problem__pain"><span class="pill pill--bad mono" data-i18n="pill.before">before</span><s data-i18n="p5.pain">“Management wants answers, not another spreadsheet.”</s></p>
+              <p class="problem__fix"><span class="pill pill--good mono" data-i18n="pill.after">after</span><span data-i18n="p5.fix">Interactive Looker Studio and Power BI dashboards that people actually open.</span></p>
               <ul class="stack mono"><li>Looker Studio</li><li>Power BI</li></ul>
             </article>
             <article class="problem reveal">
-              <p class="problem__pain"><span class="pill pill--bad mono">before</span><s>“We have no idea what next quarter looks like.”</s></p>
-              <p class="problem__fix"><span class="pill pill--good mono">after</span>Time-series forecasting on clean warehouse data, explained in plain language.</p>
-              <ul class="stack mono"><li>Python</li><li>ML</li><li>Airflow</li></ul>
+              <p class="problem__pain"><span class="pill pill--bad mono" data-i18n="pill.before">before</span><s data-i18n="p6.pain">“The pipeline broke last night and nobody noticed.”</s></p>
+              <p class="problem__fix"><span class="pill pill--good mono" data-i18n="pill.after">after</span><span data-i18n="p6.fix">Quality checks and alerts built into the pipeline, so problems show up before a dashboard is wrong.</span></p>
+              <ul class="stack mono"><li>Airflow</li><li>Dataform</li><li>Alerting</li></ul>
             </article>
           </div>
         </div>
@@ -149,7 +216,7 @@
         <div class="container">
           <header class="section__head reveal">
             <p class="kicker mono">-- models/dim_sanu.sql</p>
-            <h2>From physics lab to <em>data platform.</em></h2>
+            <h2 data-i18n="about.title">From physics lab to <em>data platform.</em></h2>
           </header>
 
           <div class="about">
@@ -157,42 +224,60 @@
               <img src="assets/profile.jpg" alt="Portrait of Sanu Maharjan" width="609" height="900" loading="lazy" />
             </figure>
             <div class="about__text reveal">
-              <p>
-                I spent seven years studying physics at Universität Leipzig. My master's thesis was
-                on how oscillators fall into sync when they interact with a delay. It taught me to
-                model messy systems, to distrust a number until it has been tested, and to explain
-                complex things simply.
+              <p data-i18n="about.p1">
+                I spent seven years studying physics at Universität Leipzig. My master's thesis looked
+                at how tiny particles, steered by a laser that always reacts a little late, start
+                moving in step with each other. It taught me to model messy systems, to distrust a
+                number until it has been tested, and to explain complex things simply.
               </p>
-              <p>
+              <p data-i18n="about.p2">
                 Since 2022 I've applied that in industry. At <strong>datadice</strong> I built GCP
-                data platforms for clients. Now at <strong>Verlag Nürnberger Presse</strong> I own
-                pipelines end to end: Python extractors, Dataform models, the dashboards the business
-                runs on, and LLM agents that turn unstructured text into data.
+                data platforms for 10+ clients. Now at <strong>Verlag Nürnberger Presse</strong> I own
+                pipelines end to end: Python extractors, 50+ Dataform models, and the dashboards more
+                than 100 people use to run the business.
               </p>
               <dl class="facts mono">
-                <div><dt>based_in</dt><dd>Neu-Ulm, DE</dd></div>
-                <div><dt>speaks</dt><dd>English · German (C1)</dd></div>
-                <div><dt>editor</dt><dd><a href="https://github.com/brownLlama/llama_nvim" target="_blank" rel="noopener">Neovim, my own config ↗</a></dd></div>
-                <div><dt>off_duty</dt><dd>guitar · gardening · books · travel</dd></div>
+                <div><dt>based_in</dt><dd data-i18n="facts.based">Germany</dd></div>
+                <div><dt>speaks</dt><dd data-i18n="facts.speaks">English · German (C1)</dd></div>
+                <div><dt>editor</dt><dd><a href="https://github.com/brownLlama/llama-nvim" target="_blank" rel="noopener" data-i18n="facts.editor">Neovim, my own config ↗</a></dd></div>
+                <div><dt>off_duty</dt><dd data-i18n="facts.off">guitar · gardening · books · travel</dd></div>
               </dl>
             </div>
           </div>
 
           <div class="lab reveal">
             <div class="lab__copy">
-              <p class="kicker mono">lab_notebook / kuramoto.py</p>
-              <h3>Order from chaos.</h3>
-              <p>
-                Each dot is an oscillator ticking at its own speed. Couple them and they pull each
-                other into step. That's the physics from my thesis, and it's the job in data too:
-                get many independent sources to agree on one truth.
+              <p class="kicker mono">lab_notebook / delayed_feedback.py</p>
+              <h3 data-i18n="lab.title">Order from chaos.</h3>
+              <p data-i18n="lab.p1">
+                My master's thesis as a small simulation. Each dot is a bead thinner than a hair. A
+                laser steers it to its spot but always reacts a moment late, so the bead overshoots
+                and circles. Link the beads and they fall into a pattern, each moving opposite to
+                its neighbour.
               </p>
-              <div class="lab__controls">
-                <button class="btn btn--primary btn--sm" id="lab-toggle" aria-pressed="false">Couple ⇄</button>
-                <span class="lab__readout mono">sync&nbsp;r&nbsp;=&nbsp;<b id="lab-r">0.00</b> <span class="lab__herd" id="lab-herd"></span></span>
+              <p data-i18n="lab.p2">
+                <strong>Why it matters:</strong> beads you can steer with light are a step toward
+                tiny robots that carry medicine to exactly where it's needed in the body.
+              </p>
+              <div class="lab__stages mono" role="group" aria-label="Simulation step">
+                <button class="lab__stage" data-stage="0" aria-pressed="true"><span>01</span> <b data-i18n="lab.s0">random</b></button>
+                <button class="lab__stage" data-stage="1" aria-pressed="false"><span>02</span> <b data-i18n="lab.s1">laser on</b></button>
+                <button class="lab__stage" data-stage="2" aria-pressed="false"><span>03</span> <b data-i18n="lab.s2">linked</b></button>
               </div>
+              <label class="lab__delay mono">
+                <span data-i18n="lab.lag">laser lag</span>
+                <input type="range" id="lab-delay" min="0.2" max="1" step="0.05" value="0.55" />
+                <b id="lab-delay-val">0.55 s</b>
+              </label>
+              <p class="lab__hint mono" id="lab-hint">Watch the laser catch the beads, or pick a step.</p>
             </div>
-            <canvas class="lab__canvas" id="lab-canvas" width="320" height="320" role="img" aria-label="Kuramoto model: oscillators on a ring that synchronise when coupled"></canvas>
+            <figure class="lab__figure">
+              <canvas class="lab__canvas" id="lab-canvas" role="img" aria-label="Simulation of tiny beads: first drifting at random, then circling their spots under a lagging laser, then moving in an alternating pattern when linked"></canvas>
+              <figcaption class="lab__readout mono">
+                <span id="lab-stat">laser off · the beads drift at random</span>
+                <span class="lab__herd" id="lab-herd"></span>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -202,8 +287,8 @@
         <div class="container">
           <header class="section__head reveal">
             <p class="kicker mono">-- models/int_query_me.sql</p>
-            <h2>Don't just read my CV. <em>Query it.</em></h2>
-            <p class="section__lead">A tiny SQL engine over my CV. Click a query or write your own.</p>
+            <h2 data-i18n="query.title">Don't just read my CV. <em>Query it.</em></h2>
+            <p class="section__lead" data-i18n="query.lead">A tiny SQL engine over my CV. Click a query or write your own.</p>
           </header>
 
           <div class="console reveal">
@@ -212,6 +297,7 @@
               <span>project: <b>sanu-maharjan</b> · dataset: <b>cv</b></span>
             </div>
             <div class="console__chips" id="console-chips">
+              <button class="chip chip--hot mono" data-q="SELECT * FROM why_hire_me;">why_hire_me ★</button>
               <button class="chip mono" data-q="SELECT * FROM experience;">experience</button>
               <button class="chip mono" data-q="SELECT category, tools FROM skills;">skills</button>
               <button class="chip mono" data-q="SELECT * FROM education;">education</button>
@@ -222,10 +308,93 @@
             </div>
             <form class="console__input" id="console-form" autocomplete="off">
               <label for="console-q" class="mono">sql&gt;</label>
-              <input id="console-q" class="mono" spellcheck="false" placeholder="SELECT * FROM experience;" />
-              <button class="btn btn--primary btn--sm" type="submit">Run ▸</button>
+              <input id="console-q" class="mono" spellcheck="false" placeholder="SELECT * FROM why_hire_me;" />
+              <button class="btn btn--primary btn--sm" type="submit" data-i18n="query.run">Run ▸</button>
             </form>
             <div class="console__out mono" id="console-out" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CASE FILES ============ -->
+      <section class="section" id="work">
+        <div class="container">
+          <header class="section__head reveal">
+            <p class="kicker mono">-- models/fct_case_files.sql</p>
+            <h2 data-i18n="work.title">Case files. <em>How I actually build.</em></h2>
+            <p class="section__lead" data-i18n="work.lead">
+              Three real projects, with confidential details left out. Click any step in a pipeline
+              to see what happens there.
+            </p>
+          </header>
+
+          <div class="cases reveal">
+            <div class="cases__tabs mono" role="tablist" aria-label="Case files">
+              <button class="cases__tab" role="tab" id="tab-1" aria-controls="case-1" aria-selected="true"><span>01</span> <b data-i18n="c1.tab">publisher warehouse</b></button>
+              <button class="cases__tab" role="tab" id="tab-2" aria-controls="case-2" aria-selected="false" tabindex="-1"><span>02</span> <b data-i18n="c2.tab">reports on autopilot</b></button>
+              <button class="cases__tab" role="tab" id="tab-3" aria-controls="case-3" aria-selected="false" tabindex="-1"><span>03</span> <b data-i18n="c3.tab">client platforms</b></button>
+            </div>
+
+            <!-- case 1 -->
+            <article class="case" role="tabpanel" id="case-1" aria-labelledby="tab-1">
+              <div class="case__head">
+                <p class="case__where mono">Verlag Nürnberger Presse · 2025 → now</p>
+                <h3 data-i18n="c1.title">A publisher's data, in one trusted place</h3>
+                <p data-i18n="c1.context">Data sat in more than ten separate sources with no shared definitions, so the same question got different answers. The goal: one warehouse and one set of models everyone agrees on.</p>
+              </div>
+              <ol class="dag mono">
+                <li><button class="dag__node" type="button"><i>src</i><b data-i18n="c1.n1">10+ sources</b><span class="dag__note" data-i18n="c1.n1n">More than ten internal and external sources, each with its own format and quirks.</span></button></li>
+                <li><button class="dag__node" type="button"><i>extract</i><b data-i18n="c1.n2">Python on Cloud Run</b><span class="dag__note" data-i18n="c1.n2n">Python extractors in containers on Cloud Run, triggered by Cloud Scheduler and chained with Workflows. Data quality checks run before anything lands.</span></button></li>
+                <li><button class="dag__node" type="button"><i>load</i><b data-i18n="c1.n3">Storage + BigQuery</b><span class="dag__note" data-i18n="c1.n3n">Raw data lands in Cloud Storage and BigQuery, ready to be modelled.</span></button></li>
+                <li><button class="dag__node" type="button"><i>model</i><b data-i18n="c1.n4">50+ Dataform models</b><span class="dag__note" data-i18n="c1.n4n">More than 50 modular, version-controlled SQL models in Dataform turn raw tables into clean ones: one definition per metric, reviewed like code.</span></button></li>
+                <li><button class="dag__node" type="button"><i>serve</i><b data-i18n="c1.n5">dashboards</b><span class="dag__note" data-i18n="c1.n5n">Looker Studio and Power BI dashboards used by more than 100 people.</span></button></li>
+              </ol>
+              <p class="case__note" aria-live="polite"></p>
+              <div class="case__foot">
+                <p class="case__outcome"><span class="pill pill--good mono" data-i18n="case.outcome">outcome</span><span data-i18n="c1.outcome">One trusted warehouse: 10+ sources in, 50+ version-controlled models, dashboards used by 100+ people.</span></p>
+                <ul class="stack mono"><li>Python</li><li>Cloud Run</li><li>Workflows</li><li>BigQuery</li><li>Dataform</li><li>Looker Studio</li><li>Power BI</li></ul>
+              </div>
+            </article>
+
+            <!-- case 2 -->
+            <article class="case" role="tabpanel" id="case-2" aria-labelledby="tab-2" hidden>
+              <div class="case__head">
+                <p class="case__where mono">Verlag Nürnberger Presse · 2025 → now</p>
+                <h3 data-i18n="c2.title">Reports and alerts that run themselves</h3>
+                <p data-i18n="c2.context">Recurring reports and checks ate hours of someone's week. Now a schedule does that work, and people only hear about it when something needs them.</p>
+              </div>
+              <ol class="dag mono">
+                <li><button class="dag__node" type="button"><i>trigger</i><b data-i18n="c2.n1">Cloud Scheduler</b><span class="dag__note" data-i18n="c2.n1n">Every job starts on time, every time. Nobody has to remember.</span></button></li>
+                <li><button class="dag__node" type="button"><i>run</i><b data-i18n="c2.n2">Python on Cloud Run</b><span class="dag__note" data-i18n="c2.n2n">Small Python tools in containers on Cloud Run. No servers to look after.</span></button></li>
+                <li><button class="dag__node" type="button"><i>query</i><b data-i18n="c2.n3">BigQuery</b><span class="dag__note" data-i18n="c2.n3n">The jobs read the modelled data in BigQuery, so reports show the same numbers as the dashboards.</span></button></li>
+                <li><button class="dag__node" type="button"><i>deliver</i><b data-i18n="c2.n4">reports + alerts</b><span class="dag__note" data-i18n="c2.n4n">Scheduled reports go out on their own, and operational alerts fire when something looks wrong.</span></button></li>
+              </ol>
+              <p class="case__note" aria-live="polite"></p>
+              <div class="case__foot">
+                <p class="case__outcome"><span class="pill pill--good mono" data-i18n="case.outcome">outcome</span><span data-i18n="c2.outcome">4–5 hours of manual work saved every week, and problems flagged before anyone has to ask.</span></p>
+                <ul class="stack mono"><li>Cloud Scheduler</li><li>Cloud Run</li><li>Python</li><li>BigQuery</li></ul>
+              </div>
+            </article>
+
+            <!-- case 3 -->
+            <article class="case" role="tabpanel" id="case-3" aria-labelledby="tab-3" hidden>
+              <div class="case__head">
+                <p class="case__where mono">datadice · 2022 → 2025</p>
+                <h3 data-i18n="c3.title">Data platforms for 10+ clients</h3>
+                <p data-i18n="c3.context">E-commerce, health, gaming, journalism. Different clients and different tools, but the same need: get all the data into one place, keep it clean, and make it useful.</p>
+              </div>
+              <ol class="dag mono">
+                <li><button class="dag__node" type="button"><i>src</i><b data-i18n="c3.n1">15+ connectors</b><span class="dag__note" data-i18n="c3.n1n">Client data pulled in through 15+ Airbyte connectors, plus custom Python API scripts where no connector existed.</span></button></li>
+                <li><button class="dag__node" type="button"><i>store</i><b data-i18n="c3.n2">central warehouse</b><span class="dag__note" data-i18n="c3.n2n">Everything lands in one data warehouse or lake on GCP.</span></button></li>
+                <li><button class="dag__node" type="button"><i>transform</i><b data-i18n="c3.n3">Airflow + Docker</b><span class="dag__note" data-i18n="c3.n3n">Cleaning and transformations in SQL and Python, orchestrated with Apache Airflow in Docker containers: 25+ runs and about 100 GB of data a day.</span></button></li>
+                <li><button class="dag__node" type="button"><i>serve</i><b data-i18n="c3.n4">reports + insights</b><span class="dag__note" data-i18n="c3.n4n">Clean data delivered as reports and insights clients could act on.</span></button></li>
+              </ol>
+              <p class="case__note" aria-live="polite"></p>
+              <div class="case__foot">
+                <p class="case__outcome"><span class="pill pill--good mono" data-i18n="case.outcome">outcome</span><span data-i18n="c3.outcome">Reliable pipelines for 10+ clients, moving about 100 GB a day across 25+ daily runs.</span></p>
+                <ul class="stack mono"><li>Airbyte</li><li>Python</li><li>SQL</li><li>Airflow</li><li>Docker</li><li>BigQuery</li></ul>
+              </div>
+            </article>
           </div>
         </div>
       </section>
@@ -235,38 +404,37 @@
         <div class="container">
           <header class="section__head reveal">
             <p class="kicker mono">-- models/fct_experience.sql</p>
-            <h2>Where I've <em>shipped it.</em></h2>
+            <h2 data-i18n="exp.title">Where I've <em>shipped it.</em></h2>
           </header>
 
           <ol class="log">
             <li class="log__item reveal">
-              <div class="log__meta mono"><span class="log__hash">a7f3c2e</span>2025-02 → now <span class="log__head">HEAD</span></div>
+              <div class="log__meta mono"><span class="log__hash">a7f3c2e</span>2025-02 → <span data-i18n="exp.now">now</span> <span class="log__head">HEAD</span></div>
               <h3>Data Engineer / Analyst <span>@ Verlag Nürnberger Presse</span></h3>
               <ul>
-                <li>Designed and deployed ETL/ELT pipelines on GCP: Cloud Run, Scheduler, Workflows, Storage, BigQuery.</li>
-                <li>Built Python apps that load many sources into BigQuery, with data quality checks built in.</li>
-                <li>Wrote modular, version-controlled SQL models in Dataform.</li>
-                <li>Built Looker Studio and Power BI dashboards plus automated reporting and alerting, which cut a lot of manual work.</li>
-                <li>Built LLM-based agents that extract and structure entities from large unstructured datasets.</li>
+                <li data-i18n="e1.1">Designed and deployed ETL/ELT pipelines on GCP: Cloud Run, Scheduler, Workflows, Storage, BigQuery.</li>
+                <li data-i18n="e1.2">Built Python apps that load 10+ sources into BigQuery, with data quality checks built in.</li>
+                <li data-i18n="e1.3">Own 50+ modular, version-controlled SQL models in Dataform.</li>
+                <li data-i18n="e1.4">Built Looker Studio and Power BI dashboards used by 100+ people.</li>
+                <li data-i18n="e1.5">Automated reporting and alerting that saves 4–5 hours of manual work every week.</li>
               </ul>
             </li>
             <li class="log__item reveal">
               <div class="log__meta mono"><span class="log__hash">3e91b0d</span>2022-02 → 2025-01</div>
               <h3>Data Analyst <span>@ datadice</span></h3>
               <ul>
-                <li>Designed end-to-end cloud data pipelines on GCP: ingestion, transformation, orchestration, storage.</li>
-                <li>Brought diverse sources into a central warehouse with custom Python API scripts and Airbyte.</li>
-                <li>Cleaned and modelled data with SQL and Python, and orchestrated it with Apache Airflow.</li>
-                <li>Ran reproducible, containerised infrastructure with Docker.</li>
-                <li>Applied ML models for time-series forecasting.</li>
+                <li data-i18n="e2.1">Built GCP data platforms for 10+ clients in e-commerce, health, gaming and journalism.</li>
+                <li data-i18n="e2.2">Connected 15+ sources with Airbyte, plus custom Python API scripts.</li>
+                <li data-i18n="e2.3">Ran pipelines processing about 100 GB a day across 25+ daily runs, orchestrated with Apache Airflow.</li>
+                <li data-i18n="e2.4">Cleaned and modelled data with SQL and Python, with reproducible deployments in Docker.</li>
               </ul>
             </li>
             <li class="log__item reveal">
               <div class="log__meta mono"><span class="log__hash">0c4d7a1</span>2014 → 2021 <span class="log__tag">init</span></div>
-              <h3>B.Sc. &amp; M.Sc. Physics <span>@ Universität Leipzig</span></h3>
+              <h3><span data-i18n="e3.title">B.Sc. &amp; M.Sc. Physics</span> <span>@ Universität Leipzig</span></h3>
               <ul>
-                <li>M.Sc. thesis: Oscillation and Synchronised Motion Induced by Delayed Interaction.</li>
-                <li>B.Sc. thesis: Optimisation of Tabletop MRE for Characterisation of Collagen and Heparin Gels.</li>
+                <li data-i18n="e3.1">M.Sc. thesis: Oscillation and Synchronised Motion Induced by Delayed Interaction.</li>
+                <li data-i18n="e3.2">B.Sc. thesis: Optimisation of Tabletop MRE for Characterisation of Collagen and Heparin Gels.</li>
               </ul>
             </li>
           </ol>
@@ -278,30 +446,28 @@
         <div class="container contact__grid">
           <div class="contact__copy reveal">
             <p class="kicker mono">-- models/mart_contact.sql</p>
-            <h2 class="contact__title">Got messy data?<br /><em>Let's talk.</em></h2>
-            <p class="section__lead">
+            <h2 class="contact__title" data-i18n="contact.title">Got messy data?<br /><em>Let's talk.</em></h2>
+            <p class="section__lead" data-i18n="contact.lead">
               Send me the problem. I'll come back with a plan, and probably a pipeline.
             </p>
             <div class="contact__actions">
               <a class="btn btn--primary btn--lg" href="mailto:inbox.sanu@gmail.com">inbox.sanu@gmail.com</a>
-              <button class="btn btn--ghost btn--lg" id="copy-email" type="button">Copy</button>
             </div>
             <ul class="social mono">
               <li><a href="https://www.linkedin.com/in/sanu-maharjan/" target="_blank" rel="noopener">LinkedIn ↗</a></li>
               <li><a href="https://github.com/brownLlama/" target="_blank" rel="noopener">GitHub ↗</a></li>
-              <li><a href="assets/resume.pdf" download>CV (PDF) ↓</a></li>
+              <li><a href="assets/resume.pdf" download data-i18n="contact.cv">CV (PDF) ↓</a></li>
             </ul>
           </div>
-
           <div class="runlog mono reveal" id="runlog" aria-label="Pipeline run log">
             <p class="runlog__cmd">$ dataform run --tags portfolio</p>
             <p><span class="ok">✓</span> src_raw_data <span class="dots"></span> <span class="ok">ok</span></p>
             <p><span class="ok">✓</span> stg_problems <span class="dots"></span> <span class="ok">6 fixed</span></p>
             <p><span class="ok">✓</span> dim_sanu <span class="dots"></span> <span class="ok">ok</span></p>
-            <p><span class="ok">✓</span> int_query_me <span class="dots"></span> <span class="ok">ok</span></p>
+            <p><span class="ok">✓</span> fct_case_files <span class="dots"></span> <span class="ok">3 shipped</span></p>
             <p><span class="ok">✓</span> fct_experience <span class="dots"></span> <span class="ok">4+ yrs</span></p>
             <p><span class="ok">✓</span> llama_check <span class="dots"></span> <span class="ok">🦙 present</span></p>
-            <p><span class="wait">◌</span> mart_contact <span class="dots"></span> <span class="wait">waiting for you<span class="blink">_</span></span></p>
+            <p><span class="wait">◌</span> mart_contact <span class="dots"></span> <span class="wait"><span data-i18n="contact.waiting">waiting for you</span><span class="blink">_</span></span></p>
           </div>
         </div>
       </section>
@@ -314,12 +480,50 @@
           <span class="bubble" id="llama-bubble" role="status"></span>
         </button>
       </div>
-      <p>© 2026 Sanu Maharjan · aka <a href="https://github.com/brownLlama" target="_blank" rel="noopener">brownLlama</a> · hand-built with HTML, CSS &amp; JS · Nord palette</p>
-      <p class="footer__hint">psst… type “llama” anywhere</p>
+      <p data-i18n="footer.line">© 2026 Sanu Maharjan · aka <a href="https://github.com/brownLlama" target="_blank" rel="noopener">brownLlama</a> · hand-built with HTML, CSS &amp; JS · Nord palette</p>
+      <p class="footer__hint" data-i18n="footer.hint">psst… type “llama” anywhere</p>
     </footer>
+
+    <!-- ============ RECRUITER MODE ============ -->
+    <dialog class="tldr" id="tldr" aria-labelledby="tldr-title">
+      <div class="tldr__bar mono">
+        <span class="demo__lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>sanu <b>--mode=tldr</b></span>
+        <button class="tldr__close" type="button" data-close-tldr aria-label="Close">✕</button>
+      </div>
+      <div class="tldr__body">
+        <div class="tldr__head">
+          <img src="assets/profile.jpg" alt="" width="64" height="64" loading="lazy" />
+          <div>
+            <h2 id="tldr-title">Sanu Maharjan</h2>
+            <p class="mono" data-i18n="tldr.role">Data Analytics Engineer · Germany</p>
+          </div>
+        </div>
+        <dl class="tldr__facts">
+          <div><dt class="mono" data-i18n="tldr.k1">does</dt><dd data-i18n="tldr.v1">Builds data pipelines, SQL models and dashboards on Google Cloud, end to end.</dd></div>
+          <div><dt class="mono" data-i18n="tldr.k2">experience</dt><dd data-i18n="tldr.v2"><b>4+ years</b> in data (since 2022), after an M.Sc. in Physics.</dd></div>
+          <div><dt class="mono" data-i18n="tldr.k3">now</dt><dd data-i18n="tldr.v3">Data Engineer / Analyst @ Verlag Nürnberger Presse (since 2025)</dd></div>
+          <div><dt class="mono" data-i18n="tldr.k4">before</dt><dd data-i18n="tldr.v4">Data Analyst @ datadice (2022 → 2025)</dd></div>
+          <div><dt class="mono" data-i18n="tldr.k5">stack</dt><dd>BigQuery · Dataform · SQL · Python · Cloud Run · Workflows · Airflow · Airbyte · Docker · Terraform · Looker Studio · Power BI</dd></div>
+          <div><dt class="mono" data-i18n="tldr.k6">languages</dt><dd data-i18n="tldr.v6">English (native level) · German (C1)</dd></div>
+        </dl>
+        <ul class="tldr__wins">
+          <li data-i18n="tldr.w1">Owns a publisher's pipelines end to end: 10+ sources, 50+ Dataform models, dashboards used by 100+ people.</li>
+          <li data-i18n="tldr.w2">Automated reporting and alerting that saves 4–5 hours of manual work a week.</li>
+          <li data-i18n="tldr.w4">Built data platforms for 10+ clients at datadice: 15+ Airbyte connectors, about 100 GB and 25+ pipeline runs a day.</li>
+          <li data-i18n="tldr.w3">Trained as a physicist: tests every number before trusting it, and explains it simply.</li>
+        </ul>
+        <div class="tldr__actions">
+          <a class="btn btn--primary btn--sm" href="assets/resume.pdf" download data-i18n="tldr.cv">Download CV ↓</a>
+          <a class="btn btn--ghost btn--sm" href="mailto:inbox.sanu@gmail.com" data-i18n="tldr.mail">Email me</a>
+          <a class="btn btn--ghost btn--sm" href="https://www.linkedin.com/in/sanu-maharjan/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        </div>
+      </div>
+    </dialog>
 
     <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 
+    <script src="scripts/i18n-de.js" defer></script>
     <script src="scripts/main.js" defer></script>
   </body>
 </html>
