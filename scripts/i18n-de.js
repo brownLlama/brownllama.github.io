@@ -147,6 +147,9 @@ window.I18N_DE = {
   "footer.line":
     "© 2026 Sanu Maharjan · alias <a href=\"https://github.com/brownLlama\" target=\"_blank\" rel=\"noopener\">brownLlama</a> · von Hand gebaut mit HTML, CSS &amp; JS · Nord-Palette",
   "footer.hint": "psst … tippen Sie irgendwo „llama“",
+  "footer.hintTouch": "psst … tippen Sie fünfmal schnell auf das Lama",
+  "llama.f7t": "Psst. Tippen Sie fünfmal schnell auf mich.",
+  "llama.call": "Hmmmm! 🎵 (Lama für „Alle rennen!“)",
   "toast.golden": "🦙 Stampede! … war das gerade ein goldenes Lama? ✨",
   "toast.stampede": "🦙 Stampede! Sie haben die geheimen Lamas gefunden.",
   "llama.f0": "Lamas summen, um miteinander zu reden. Hmmmm. 🎵",
