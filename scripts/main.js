@@ -5,6 +5,78 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /* =========================================================
+   Language: English lives in the HTML, German in scripts/i18n-de.js.
+   t(key, english) is for strings built in JS.
+   ========================================================= */
+const DE = window.I18N_DE || {};
+let lang = document.documentElement.lang === "de" ? "de" : "en";
+const t = (key, en) => (lang === "de" && DE[key]) || en;
+const fmt = (str, vars) => str.replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+const i18nOriginal = new Map();
+
+function applyLang() {
+  $$("[data-i18n]").forEach((el) => {
+    if (!i18nOriginal.has(el)) i18nOriginal.set(el, el.innerHTML);
+    const de = DE[el.dataset.i18n];
+    el.innerHTML = lang === "de" && de ? de : i18nOriginal.get(el);
+  });
+  document.documentElement.lang = lang;
+  const btn = $("#lang-toggle");
+  btn.textContent = lang === "de" ? "EN" : "DE";
+  btn.setAttribute("aria-label", lang === "de" ? "Switch to English" : "Auf Deutsch lesen");
+  const desc = $('meta[name="description"]');
+  if (!desc.dataset.en) desc.dataset.en = desc.content;
+  desc.content = t("meta.description", desc.dataset.en);
+  document.dispatchEvent(new Event("langchange"));
+}
+$("#lang-toggle").addEventListener("click", () => {
+  lang = lang === "de" ? "en" : "de";
+  try {
+    localStorage.setItem("lang", lang);
+  } catch {}
+  applyLang();
+});
+
+/* =========================================================
+   Theme: dark by default, light on request, remembered
+   ========================================================= */
+(function themeToggle() {
+  const root = document.documentElement;
+  const btn = $("#theme-toggle");
+  const meta = $('meta[name="theme-color"]');
+  const current = () => (root.dataset.theme === "light" ? "light" : "dark");
+  function sync() {
+    const light = current() === "light";
+    meta.content = light ? "#eceff4" : "#2e3440";
+    btn.setAttribute("aria-label", light ? t("theme.toDark", "Switch to dark mode") : t("theme.toLight", "Switch to light mode"));
+  }
+  btn.addEventListener("click", () => {
+    root.dataset.theme = current() === "light" ? "dark" : "light";
+    try {
+      localStorage.setItem("theme", current());
+    } catch {}
+    sync();
+  });
+  document.addEventListener("langchange", sync);
+  sync();
+})();
+
+/* =========================================================
+   Recruiter mode: the whole CV in one screen (also at /#tldr)
+   ========================================================= */
+(function recruiterMode() {
+  const dlg = $("#tldr");
+  const open = () => {
+    if (!dlg.open) dlg.showModal();
+  };
+  $$("[data-open-tldr]").forEach((b) => b.addEventListener("click", open));
+  $$("[data-close-tldr]", dlg).forEach((b) => b.addEventListener("click", () => dlg.close()));
+  // click on the dimmed backdrop closes it
+  dlg.addEventListener("click", (e) => e.target === dlg && dlg.close());
+  if (location.hash === "#tldr") open();
+})();
+
+/* =========================================================
    🦙 The llama. One hand-drawn SVG, reused everywhere.
    Legs and head are separate parts so CSS can walk, spit and hum.
    ========================================================= */
@@ -58,7 +130,7 @@ const toggle = $("#nav-toggle");
 const links = $("#nav-links");
 function setMenu(open) {
   toggle.setAttribute("aria-expanded", String(open));
-  toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  toggle.setAttribute("aria-label", open ? t("nav.close", "Close menu") : t("nav.open", "Open menu"));
   links.classList.toggle("is-open", open);
   document.body.style.overflow = open ? "hidden" : "";
 }
@@ -98,7 +170,7 @@ onScroll();
 /* =========================================================
    Active section: top nav + lineage DAG
    ========================================================= */
-const sectionIds = ["top", "problems", "about", "query", "experience", "contact"];
+const sectionIds = ["top", "problems", "about", "query", "work", "experience", "contact"];
 const lineageItems = $$(".lineage li");
 const lineageFill = $(".lineage__fill");
 const navLinks = $$('a[href^="#"]', links);
@@ -181,27 +253,28 @@ $$("#runlog p").forEach((p, i) => (p.style.transitionDelay = `${0.3 + i * 0.28}s
     }
   }
 
-  const cols = ["order_date", "customer", "city", "revenue"];
+  // a llama shearing log, as messy as real exports get
+  const cols = ["shorn_on", "llama", "farm", "wool_kg"];
   // [raw, clean] per cell; dup rows get removed during cleaning
   const rows = [
-    { raw: ["2024/01/03", "ACME gmbh", " berlin", "1.200,50 €"], clean: ["2024-01-03", "Acme GmbH", "Berlin", "1200.50"] },
-    { raw: ["03.01.24", "Acme GmbH", "Berlin", "1200.5"], dup: true },
-    { raw: ["2024-01-04", "Nord AG", "MUNICH", "NULL"], clean: ["2024-01-04", "Nord AG", "Munich", "760.00"] },
-    { raw: ["4 Jan 2024", "nord ag", "München", "980"], clean: ["2024-01-04", "Nord AG", "Munich", "980.00"] },
-    { raw: ["2024-01-05", "Polar Ltd", "hamburg", "#REF!"], clean: ["2024-01-05", "Polar Ltd", "Hamburg", "1430.00"] },
-    { raw: ["2024-01-05", "Frost & Co", "Berlin", "2,310"], clean: ["2024-01-05", "Frost & Co", "Berlin", "2310.00"] },
+    { raw: ["2024/03/03", "wooly joe", " cusco", "3,20 kg"], clean: ["2024-03-03", "Wooly Joe", "Cusco", "3.20"] },
+    { raw: ["03.03.24", "Wooly Joe", "Cusco", "3.2"], dup: true },
+    { raw: ["2024-03-04", "Nube", "PUNO", "NULL"], clean: ["2024-03-04", "Nube", "Puno", "2.80"] },
+    { raw: ["4 Mar 2024", "pepe", "Púno", "4.1"], clean: ["2024-03-04", "Pepe", "Puno", "4.10"] },
+    { raw: ["2024-03-05", "Chaski", "arequipa", "#REF!"], clean: ["2024-03-05", "Chaski", "Arequipa", "3.60"] },
+    { raw: ["2024-03-05", "Paca", "Cusco", "2,9"], clean: ["2024-03-05", "Paca", "Cusco", "2.90"] },
   ];
   const issueCount = rows.reduce((n, r) => n + (r.dup ? 1 : r.raw.filter((v, i) => v !== r.clean[i]).length), 0);
 
   const agg = {};
   rows.filter((r) => !r.dup).forEach((r) => {
-    const city = r.clean[2];
-    agg[city] = agg[city] || { orders: 0, revenue: 0 };
-    agg[city].orders++;
-    agg[city].revenue += parseFloat(r.clean[3]);
+    const farm = r.clean[2];
+    agg[farm] = agg[farm] || { llamas: 0, wool: 0 };
+    agg[farm].llamas++;
+    agg[farm].wool += parseFloat(r.clean[3]);
   });
-  const aggRows = Object.entries(agg).sort((a, b) => b[1].revenue - a[1].revenue);
-  const money = (n, d = 2) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const aggRows = Object.entries(agg).sort((a, b) => b[1].wool - a[1].wool);
+  const kg = (n, d = 2) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 
   let visible = true;
   new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(demo);
@@ -248,19 +321,19 @@ $$("#runlog p").forEach((p, i) => (p.style.transitionDelay = `${0.3 + i * 0.28}s
   }
 
   function renderModel() {
-    body.innerHTML = `<table><thead><tr><th>city</th><th class="num">orders</th><th class="num">revenue_eur</th></tr></thead><tbody>${aggRows
-      .map(([c, a]) => `<tr><td>${c}</td><td class="num">${a.orders}</td><td class="num">${money(a.revenue)}</td></tr>`)
+    body.innerHTML = `<table><thead><tr><th>farm</th><th class="num">llamas</th><th class="num">wool_kg</th></tr></thead><tbody>${aggRows
+      .map(([f, a]) => `<tr><td>${f}</td><td class="num">${a.llamas}</td><td class="num">${kg(a.wool)}</td></tr>`)
       .join("")}</tbody></table>
-      <p class="bars__note" style="margin-top:1rem">✓ assert unique(order_id) · ✓ not_null(revenue) · ✓ accepted_values(city)</p>`;
+      <p class="bars__note" style="margin-top:1rem">✓ assert unique(llama, shorn_on) · ✓ not_null(wool_kg) · ✓ accepted_values(farm)</p>`;
   }
 
   function renderBars(animate = true) {
-    const max = aggRows[0][1].revenue;
-    body.innerHTML = `<div class="bars"><p class="bars__title">Revenue by city · Jan 2024</p>${aggRows
+    const max = aggRows[0][1].wool;
+    body.innerHTML = `<div class="bars"><p class="bars__title">${t("demo.chart", "Wool by farm · spring shearing 2024")}</p>${aggRows
       .map(
-        ([c, a]) => `<div class="bar"><span>${c}</span><span class="bar__track"><span class="bar__fill" data-w="${(a.revenue / max) * 100}"></span></span><span class="bar__val">€${money(a.revenue, 0)}</span></div>`
+        ([f, a]) => `<div class="bar"><span>${f}</span><span class="bar__track"><span class="bar__fill" data-w="${(a.wool / max) * 100}"></span></span><span class="bar__val">${kg(a.wool, 1)} kg</span></div>`
       )
-      .join("")}<p class="bars__note">● refreshed daily at 06:00 · 0 manual steps</p></div>`;
+      .join("")}<p class="bars__note">${t("demo.note", "● refreshed after every shearing · 0 manual steps")}</p></div>`;
     const fills = $$(".bar__fill", body);
     const go = () => fills.forEach((f) => (f.style.width = `${f.dataset.w}%`));
     animate ? requestAnimationFrame(() => requestAnimationFrame(go)) : go();
@@ -268,7 +341,7 @@ $$("#runlog p").forEach((p, i) => (p.style.transitionDelay = `${0.3 + i * 0.28}s
 
   if (reduceMotion) {
     steps.forEach((s) => s.classList.add("is-done"));
-    file.textContent = "dashboard · revenue_by_city";
+    file.textContent = "dashboard · wool_by_farm";
     setStatus("● live", "ok");
     renderBars(false);
     return;
@@ -278,7 +351,7 @@ $$("#runlog p").forEach((p, i) => (p.style.transitionDelay = `${0.3 + i * 0.28}s
     for (;;) {
       // 1. extract
       setStep(0);
-      file.textContent = "raw_orders.csv";
+      file.textContent = "raw_shearing_log.csv";
       setStatus("extracting…", "run");
       renderRaw();
       await wait(900);
@@ -288,7 +361,7 @@ $$("#runlog p").forEach((p, i) => (p.style.transitionDelay = `${0.3 + i * 0.28}s
 
       // 2. clean
       setStep(1);
-      caption.textContent = "// my llama only spits at dirty data";
+      caption.textContent = t("demo.spit", "// my llama only spits at dirty data");
       caption.classList.add("is-llama");
       let left = issueCount;
       setStatus(`cleaning · ${left} left`, "run");
@@ -315,15 +388,15 @@ $$("#runlog p").forEach((p, i) => (p.style.transitionDelay = `${0.3 + i * 0.28}s
           await wait(170);
         }
       }
-      file.textContent = "stg_orders";
+      file.textContent = "stg_shearing_log";
       setStatus("✓ 0 issues", "ok");
-      caption.textContent = defaultCaption;
+      caption.textContent = t("hero.caption", defaultCaption);
       caption.classList.remove("is-llama");
       await wait(1300);
 
       // 3. model
       setStep(2);
-      file.textContent = "fct_revenue_by_city.sqlx";
+      file.textContent = "fct_wool_by_farm.sqlx";
       setStatus("building…", "run");
       renderModel();
       await wait(900);
@@ -332,7 +405,7 @@ $$("#runlog p").forEach((p, i) => (p.style.transitionDelay = `${0.3 + i * 0.28}s
 
       // 4. serve
       setStep(3);
-      file.textContent = "dashboard · revenue_by_city";
+      file.textContent = "dashboard · wool_by_farm";
       setStatus("● live", "ok");
       renderBars();
       await wait(4200);
@@ -341,108 +414,440 @@ $$("#runlog p").forEach((p, i) => (p.style.transitionDelay = `${0.3 + i * 0.28}s
 })();
 
 /* =========================================================
-   LAB: Kuramoto model (M.Sc. thesis nod)
-   dθᵢ/dt = ωᵢ + K·r·sin(ψ − θᵢ)
+   LAB: delayed-feedback microswimmers (M.Sc. thesis, Uni Leipzig)
+   Each particle self-propels at constant speed v toward its target,
+   but the laser acts on its position δt ago:
+     dxᵢ/dt = v · unit( Fᵢ ) + noise
+     Fᵢ = unit(Tᵢ − xᵢ(t−δt))  +  Σⱼ s(dᵢⱼ − d₀) · unit(xⱼ − xᵢ)|(t−δp)
+   Alone: circular orbit with T = 4·δt and R = 2vδt/π.
+   As a chain: neighbours lock in anti-phase, next-nearest in phase.
    ========================================================= */
-(function kuramotoLab() {
+(function swimmerLab() {
   const canvas = $("#lab-canvas");
   const ctx = canvas.getContext("2d");
-  const btn = $("#lab-toggle");
-  const readout = $("#lab-r");
+  const stageBtns = $$(".lab__stage");
+  const slider = $("#lab-delay");
+  const sliderVal = $("#lab-delay-val");
+  const stat = $("#lab-stat");
   const herd = $("#lab-herd");
-  const showR = () => {
-    readout.textContent = r.toFixed(2);
-    herd.textContent = r > 0.9 ? "· the herd walks in step 🦙" : "";
+  const hint = $("#lab-hint");
+
+  // world units (the canvas is scaled to fit)
+  const W = 500;
+  const H = 280;
+  const N = 9;
+  const SP = 50; // target spacing d₀
+  const Y0 = H / 2;
+  const h = 1 / 120; // sim step [s]
+  const V = 40; // swim speed [units/s]
+  const D_BROWN = 140; // diffusion, feedback off (exaggerated so the chaos reads)
+  const D_ACTIVE = 1; // diffusion under feedback
+  const DP = 0.35; // particle (interaction) delay [s], as in the pair experiment
+  const UM = 4.1; // world units per µm (particle Ø ≈ 2.19 µm)
+  const HIST = Math.ceil(1 / h) + 2; // enough history for the max delay
+  const TRAIL = 150;
+  const CORR_WIN = 300; // samples @ 30 Hz → 10 s window
+
+  const C = {
+    ring: "#434c5e",
+    muted: "#8a93a6",
+    target: "#616e88",
+    laser: "#a3be8c",
+    core: "#eceff4",
+    halo: "#88c0d0",
+    anti: "#d08770",
+    link: "#4c566a",
   };
-  const N = 80;
+
   const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
-  const osc = Array.from({ length: N }, () => {
-    const w = 1 + 0.4 * gauss();
-    return { w, th: Math.random() * Math.PI * 2, c: w < 0.8 ? "#5e81ac" : w < 1.2 ? "#88c0d0" : "#8fbcbb" };
-  });
-  let K = 0;
-  let r = 0;
-  let psi = 0;
-  let size = 320;
-  let dpr = 1;
 
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    size = canvas.clientWidth || 320;
-    canvas.width = size * dpr;
-    canvas.height = size * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
+  let stage = 0;
+  let dT = +slider.value;
+  let simT = 0;
+  let stepN = 0;
+  const P = Array.from({ length: N }, (_, i) => ({
+    x: 0,
+    y: 0,
+    tx: SP * (i - (N - 1) / 2) + W / 2,
+    ty: Y0,
+    lx: 0, // laser spot
+    ly: 0,
+    ghost: false,
+    sign: 1, // correlation sign vs reference, for colouring
+    trail: [],
+    ang: [], // unwrapped angle samples around target, for measured T
+  }));
+  // position history ring buffer: hist[k][i] = [x, y]
+  const hist = new Float32Array(HIST * N * 2);
+  let head = 0;
+  const xs = Array.from({ length: N }, () => []); // x-displacement samples for correlation
+  let corr = new Array(N).fill(0);
 
-  function order() {
-    let x = 0,
-      y = 0;
-    osc.forEach((o) => {
-      x += Math.cos(o.th);
-      y += Math.sin(o.th);
+  function scatter() {
+    P.forEach((p) => {
+      p.x = 20 + Math.random() * (W - 40);
+      p.y = 20 + Math.random() * (H - 40);
+      p.trail = [];
+      p.ang = [];
     });
-    r = Math.hypot(x, y) / N;
-    psi = Math.atan2(y, x);
+    for (let k = 0; k < HIST; k++) record();
+  }
+  function record() {
+    head = (head + 1) % HIST;
+    const o = head * N * 2;
+    P.forEach((p, i) => {
+      hist[o + 2 * i] = p.x;
+      hist[o + 2 * i + 1] = p.y;
+    });
+  }
+  function past(i, lag) {
+    const k = (head - Math.min(HIST - 1, Math.round(lag / h)) + HIST) % HIST;
+    const o = k * N * 2 + 2 * i;
+    return [hist[o], hist[o + 1]];
   }
 
-  function step(dt) {
-    order();
-    osc.forEach((o) => (o.th += (o.w + K * r * Math.sin(psi - o.th)) * dt));
+  function step() {
+    const coupled = stage === 2;
+    const noise = Math.sqrt(2 * (stage === 0 ? D_BROWN : D_ACTIVE) * h);
+    const next = P.map((p, i) => {
+      if (stage === 0) return [p.x + noise * gauss(), p.y + noise * gauss()];
+      // ghost: zero delay, no interaction. It just sits on its target.
+      const [ox, oy] = p.ghost ? [p.x, p.y] : past(i, dT);
+      let fx = p.tx - ox;
+      let fy = p.ty - oy;
+      let m = Math.hypot(fx, fy) || 1;
+      fx /= m;
+      fy /= m;
+      if (coupled && !p.ghost) {
+        for (const j of [i - 1, i + 1]) {
+          if (j < 0 || j >= N || P[j].ghost) continue;
+          const [ax, ay] = past(i, DP);
+          const [bx, by] = past(j, DP);
+          const dx = bx - ax;
+          const dy = by - ay;
+          const d = Math.hypot(dx, dy) || 1;
+          // attract when stretched past d₀, repel when squeezed
+          const s = Math.max(-1, Math.min(1, (d - SP) / 10));
+          fx += (s * dx) / d;
+          fy += (s * dy) / d;
+        }
+      }
+      m = Math.hypot(fx, fy) || 1;
+      fx /= m;
+      fy /= m;
+      // the laser heats the far side; the particle swims away from it
+      p.lx = p.x - fx * 7;
+      p.ly = p.y - fy * 7;
+      return [p.x + V * fx * h + noise * gauss(), p.y + V * fy * h + noise * gauss()];
+    });
+    next.forEach(([x, y], i) => {
+      const p = P[i];
+      // walls of the sample cell
+      p.x = x < 6 ? 12 - x : x > W - 6 ? 2 * (W - 6) - x : x;
+      p.y = y < 6 ? 12 - y : y > H - 6 ? 2 * (H - 6) - y : y;
+    });
+    record();
+    simT += h;
+    stepN++;
+
+    if (stepN % 2 === 0)
+      P.forEach((p) => {
+        p.trail.push(p.x, p.y);
+        if (p.trail.length > TRAIL * 2) p.trail.splice(0, 2);
+      });
+    if (stepN % 4 === 0)
+      P.forEach((p, i) => {
+        xs[i].push(p.x - p.tx);
+        if (xs[i].length > CORR_WIN) xs[i].shift();
+      });
+    if (stepN % 12 === 0)
+      P.forEach((p) => {
+        const a = Math.atan2(p.y - p.ty, p.x - p.tx);
+        const prev = p.ang.length ? p.ang[p.ang.length - 1] : null;
+        if (prev === null) p.ang.push(a);
+        else {
+          const d = a - prev;
+          p.ang.push(prev + Math.atan2(Math.sin(d), Math.cos(d))); // unwrap
+        }
+        if (p.ang.length > 50) p.ang.shift();
+      });
+  }
+
+  // Pearson correlation of x-displacements, as in the thesis (eq. 2.7)
+  function pearson(a, b) {
+    const n = Math.min(a.length, b.length);
+    if (n < 30) return 0;
+    let ma = 0,
+      mb = 0;
+    for (let k = 0; k < n; k++) {
+      ma += a[k];
+      mb += b[k];
+    }
+    ma /= n;
+    mb /= n;
+    let num = 0,
+      va = 0,
+      vb = 0;
+    for (let k = 0; k < n; k++) {
+      const da = a[k] - ma;
+      const db = b[k] - mb;
+      num += da * db;
+      va += da * da;
+      vb += db * db;
+    }
+    return va && vb ? num / Math.sqrt(va * vb) : 0;
+  }
+
+  function measuredPeriod() {
+    const w = [];
+    P.forEach((p) => {
+      if (p.ghost || p.ang.length < 30) return;
+      if (Math.hypot(p.x - p.tx, p.y - p.ty) > 40) return; // still being herded in
+      const n = p.ang.length;
+      w.push(Math.abs(p.ang[n - 1] - p.ang[0]) / ((n - 1) * 12 * h));
+    });
+    if (w.length < 3) return null;
+    const mean = w.reduce((s, v) => s + v, 0) / w.length;
+    return mean > 0.1 ? (2 * Math.PI) / mean : null;
+  }
+
+  /* ---------- readouts ---------- */
+  function updateReadouts() {
+    const ref = P.findIndex((p) => !p.ghost);
+    corr = P.map((p, j) => (p.ghost ? 0 : pearson(xs[ref], xs[j])));
+    P.forEach((p, j) => (p.sign = corr[j] < -0.15 ? -1 : 1));
+
+    let order = 0;
+    let links = 0;
+    for (let j = 0; j < N - 1; j++) {
+      if (P[j].ghost || P[j + 1].ghost) continue;
+      order -= pearson(xs[j], xs[j + 1]);
+      links++;
+    }
+    order = links ? order / links : 0;
+
+    if (stage === 0) {
+      stat.innerHTML = t("lab.stat0", "laser off · the beads drift at random");
+    } else if (stage === 1) {
+      const T = measuredPeriod();
+      stat.innerHTML = fmt(t("lab.stat1", "one lap takes <b>{T}</b> · about 4 × the {lag} s lag"), {
+        T: T ? T.toFixed(2) + " s" : "…",
+        lag: dT.toFixed(2),
+      });
+    } else {
+      stat.innerHTML = fmt(t("lab.stat2", "neighbours moving in opposite step: <b>{p}%</b>"), { p: Math.max(0, Math.round(order * 100)) });
+    }
+    herd.textContent = stage === 2 && order > 0.6 ? t("lab.herd", "· the herd walks in step 🦙") : "";
+  }
+
+  /* ---------- drawing ---------- */
+  let scale = 1;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = canvas.clientWidth || W;
+    scale = cw / W;
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(H * scale * dpr);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
   }
 
   function draw() {
-    const c = size / 2;
-    const R = size * 0.36;
-    ctx.clearRect(0, 0, size, size);
-    // rings
-    ctx.strokeStyle = "#434c5e";
+    ctx.clearRect(0, 0, W, H);
+    const R = (2 * V * dT) / Math.PI;
+
+    // targets
+    if (stage > 0) {
+      ctx.strokeStyle = C.target;
+      ctx.lineWidth = 1 / scale;
+      P.forEach((p) => {
+        ctx.beginPath();
+        ctx.moveTo(p.tx - 4, p.ty);
+        ctx.lineTo(p.tx + 4, p.ty);
+        ctx.moveTo(p.tx, p.ty - 4);
+        ctx.lineTo(p.tx, p.ty + 4);
+        ctx.stroke();
+        if (stage === 1 && !p.ghost) {
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath();
+          ctx.arc(p.tx, p.ty, R, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      });
+    }
+
+    // springs between neighbours
+    if (stage === 2) {
+      ctx.strokeStyle = C.link;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      for (let j = 0; j < N - 1; j++) {
+        const a = P[j];
+        const b = P[j + 1];
+        if (a.ghost || b.ghost) continue;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+
+    // trails
     ctx.lineWidth = 1;
-    [0.55, 1, 1.25].forEach((k) => {
+    P.forEach((p) => {
+      const t = p.trail;
+      if (t.length < 4) return;
+      ctx.strokeStyle = stage === 2 && p.sign < 0 ? C.anti : C.halo;
+      ctx.globalAlpha = p.ghost ? 0.1 : 0.3;
       ctx.beginPath();
-      ctx.arc(c, c, R * k, 0, Math.PI * 2);
+      ctx.moveTo(t[0], t[1]);
+      for (let k = 2; k < t.length; k += 2) ctx.lineTo(t[k], t[k + 1]);
       ctx.stroke();
     });
-    // oscillators: radius encodes natural frequency
-    osc.forEach((o) => {
-      const rr = R * (0.78 + Math.max(-0.4, Math.min(0.4, o.w - 1)) * 0.9);
-      ctx.fillStyle = o.c;
-      ctx.globalAlpha = 0.9;
-      ctx.beginPath();
-      ctx.arc(c + rr * Math.cos(o.th), c + rr * Math.sin(o.th), 3.2, 0, Math.PI * 2);
-      ctx.fill();
-    });
     ctx.globalAlpha = 1;
-    // order parameter vector
-    const ex = c + R * r * Math.cos(psi);
-    const ey = c + R * r * Math.sin(psi);
-    ctx.strokeStyle = "#ebcb8b";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(c, c);
-    ctx.lineTo(ex, ey);
-    ctx.stroke();
-    ctx.fillStyle = "#ebcb8b";
-    ctx.beginPath();
-    ctx.arc(ex, ey, 4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(c, c, 2.5, 0, Math.PI * 2);
-    ctx.fill();
+
+    // laser spots (532 nm)
+    if (stage > 0)
+      P.forEach((p) => {
+        if (p.ghost) return;
+        const g = ctx.createRadialGradient(p.lx, p.ly, 0, p.lx, p.ly, 7);
+        g.addColorStop(0, "rgba(163,190,140,0.95)");
+        g.addColorStop(1, "rgba(163,190,140,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.lx, p.ly, 7, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+    // particles, darkfield style: bright core and a soft halo
+    P.forEach((p) => {
+      const tint = stage === 2 && p.sign < 0 ? C.anti : C.halo;
+      if (p.ghost) {
+        ctx.strokeStyle = C.muted;
+        ctx.setLineDash([2, 2]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        return;
+      }
+      ctx.fillStyle = tint;
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = C.core;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = tint;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    });
+
+    // instrument overlay
+    ctx.font = `${10}px "JetBrains Mono", monospace`;
+    ctx.fillStyle = C.muted;
+    ctx.textBaseline = "top";
+    ctx.fillText(stage === 0 ? "laser off" : "laser on", 10, 10);
+    ctx.textAlign = "right";
+    ctx.fillText(`t = ${simT.toFixed(1)} s`, W - 10, 10);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillRect(10, H - 14, 10 * UM, 2);
+    ctx.fillText("10 µm", 10 + 10 * UM + 6, H - 10);
+  }
+
+  /* ---------- stages & controls ---------- */
+  const HINTS = () => [
+    t("lab.h0", "Laser off: the beads just drift."),
+    t("lab.h1", "Drag the lag slider: more lag, bigger and slower circles."),
+    t("lab.h2", "Orange beads move against blue ones. Click a bead to switch it off. More lag makes the pattern messier."),
+  ];
+  let hinted = false;
+  hint.textContent = t("lab.hint", "Watch the laser catch the beads, or pick a step.");
+  document.addEventListener("langchange", () => {
+    hint.textContent = hinted ? HINTS()[stage] : t("lab.hint", "Watch the laser catch the beads, or pick a step.");
+    updateReadouts();
+  });
+  let auto = [];
+  function setStage(s, fromUser = false) {
+    if (fromUser) {
+      auto.forEach(clearTimeout);
+      auto = [];
+    }
+    if (s === 0) {
+      P.forEach((p) => (p.ghost = false));
+      if (stage !== 0) xs.forEach((a) => (a.length = 0));
+    }
+    if (s !== stage) xs.forEach((a) => (a.length = 0));
+    stage = s;
+    stageBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.stage === s)));
+    hint.textContent = HINTS()[s];
+    hinted = true;
+    if (reduceMotion) settle();
+  }
+  stageBtns.forEach((b) => b.addEventListener("click", () => setStage(+b.dataset.stage, true)));
+
+  slider.addEventListener("input", () => {
+    dT = +slider.value;
+    sliderVal.textContent = `${dT.toFixed(2)} s`;
+    P.forEach((p) => (p.ang = []));
+    xs.forEach((a) => (a.length = 0));
+    if (reduceMotion) settle();
+  });
+
+  canvas.addEventListener("click", (e) => {
+    if (stage === 0) return;
+    const r = canvas.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * W;
+    const y = ((e.clientY - r.top) / r.height) * H;
+    let best = -1;
+    let bd = 18;
+    P.forEach((p, i) => {
+      const d = Math.hypot(p.x - x, p.y - y);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    });
+    if (best < 0) return;
+    P[best].ghost = !P[best].ghost;
+    P[best].trail = [];
+    xs.forEach((a) => (a.length = 0));
+    if (reduceMotion) settle();
+  });
+
+  // reduced motion: jump straight to the settled state of the chosen stage
+  function settle() {
+    for (let k = 0; k < 40 / h; k++) step();
+    updateReadouts();
+    draw();
   }
 
   let running = false;
   let raf;
+  let last = 0;
+  let acc = 0;
   let frame = 0;
-  function loop() {
-    step(0.022);
-    step(0.022);
+  function loop(now) {
+    acc += Math.min(0.05, (now - (last || now)) / 1000);
+    last = now;
+    while (acc >= h) {
+      step();
+      acc -= h;
+    }
     draw();
-    if (++frame % 6 === 0) showR();
+    if (++frame % 10 === 0) updateReadouts();
     if (running) raf = requestAnimationFrame(loop);
   }
   function start() {
     if (running || reduceMotion) return;
     running = true;
+    last = 0;
     raf = requestAnimationFrame(loop);
   }
   function stop() {
@@ -450,43 +855,49 @@ $$("#runlog p").forEach((p, i) => (p.style.transitionDelay = `${0.3 + i * 0.28}s
     cancelAnimationFrame(raf);
   }
 
-  function setCoupling(on) {
-    K = on ? 2.4 : 0;
-    btn.setAttribute("aria-pressed", String(on));
-    btn.textContent = on ? "Decouple ⇹" : "Couple ⇄";
-    if (!on) osc.forEach((o) => (o.th += (Math.random() - 0.5) * 3)); // shake things up again
-    if (reduceMotion) {
-      for (let i = 0; i < 800; i++) step(0.02);
-      order();
-      draw();
-      showR();
-    }
-  }
-  btn.addEventListener("click", () => setCoupling(K === 0));
-
   resize();
-  order();
-  draw();
-  showR();
+  scatter();
+  if (reduceMotion) setStage(2);
+  else draw();
+  updateReadouts();
   window.addEventListener("resize", () => {
     resize();
     draw();
   });
   new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(canvas);
   document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
-  // show the effect once, unprompted
-  if (!reduceMotion) onFirstView(canvas, () => setTimeout(() => K === 0 && setCoupling(true), 1800), 0.6);
+  // play the story once, unprompted: chaos → orbits → a chain in step
+  if (!reduceMotion)
+    onFirstView(
+      canvas,
+      () => {
+        auto = [setTimeout(() => setStage(1), 3500), setTimeout(() => setStage(2), 14000)];
+      },
+      0.6
+    );
 })();
-
 /* =========================================================
    QUERY CONSOLE: a tiny SQL engine over my CV
    ========================================================= */
 (function queryConsole() {
   const DB = {
+    why_hire_me: {
+      cols: ["reason", "evidence"],
+      rows: [
+        ["owns pipelines end to end", "10+ sources → 50+ Dataform models → dashboards used by 100+ people"],
+        ["already speaks your stack", "BigQuery · Dataform · SQL · Python · Airflow · Airbyte · Looker Studio · Power BI"],
+        ["proven at scale", "10+ client platforms · ~100 GB a day · 25+ pipeline runs a day"],
+        ["automates the boring parts", "reporting + alerting that saves 4–5 hours of manual work a week"],
+        ["tests every number before trusting it", "physics training + quality checks built into every pipeline"],
+        ["explains it simply", "see the thesis section: lasers and beads, no equations"],
+        ["works in two languages", "English (native level) · German (C1)"],
+        ["low maintenance", "only spits at dirty data 🦙"],
+      ],
+    },
     experience: {
       cols: ["company", "role", "start", "end", "stack"],
       rows: [
-        ["Verlag Nürnberger Presse", "Data Engineer / Analyst", "2025-02", null, "GCP · BigQuery · Dataform · Cloud Run · Workflows · LLMs"],
+        ["Verlag Nürnberger Presse", "Data Engineer / Analyst", "2025-02", null, "GCP · BigQuery · Dataform · Cloud Run · Workflows · Looker Studio"],
         ["datadice", "Data Analyst", "2022-02", "2025-01", "GCP · BigQuery · Airflow · Airbyte · Docker · Python"],
       ],
     },
@@ -496,8 +907,8 @@ $$("#runlog p").forEach((p, i) => (p.style.transitionDelay = `${0.3 + i * 0.28}s
         ["languages", "Python, SQL, Bash"],
         ["cloud", "BigQuery, Dataform, Cloud Run, Workflows, Scheduler, Cloud Storage"],
         ["engineering", "Git, Docker, Terraform, CI/CD, Airflow, Airbyte"],
-        ["analytics", "Looker Studio, Power BI, time-series forecasting"],
-        ["ai", "LLM agents, Codex, Opencode"],
+        ["analytics", "Looker Studio, Power BI, data modelling"],
+        ["ai_tools", "Codex, Opencode"],
         ["human", "analytical thinking, team player, explains things simply"],
       ],
     },
@@ -527,12 +938,12 @@ $$("#runlog p").forEach((p, i) => (p.style.transitionDelay = `${0.3 + i * 0.28}s
     fun_facts: {
       cols: ["fact"],
       rows: [
-        ["Wrote a physics thesis on synchronising oscillators (scroll up and press Couple)"],
+        ["Wrote a physics thesis on getting tiny particles to move in step (scroll up to watch them)"],
         ["Plays guitar"],
         ["Grows things in the garden"],
         ["Always has a book on the go"],
         ["Loves to travel"],
-        ["Maintains a hand-tuned Neovim config: github.com/brownLlama/llama_nvim"],
+        ["Maintains a hand-tuned Neovim config: github.com/brownLlama/llama-nvim"],
       ],
     },
     llamas: {
@@ -551,7 +962,7 @@ $$("#runlog p").forEach((p, i) => (p.style.transitionDelay = `${0.3 + i * 0.28}s
         ["email", "inbox.sanu@gmail.com"],
         ["linkedin", "linkedin.com/in/sanu-maharjan"],
         ["github", "github.com/brownLlama"],
-        ["location", "Neu-Ulm, Germany"],
+        ["location", "Germany"],
       ],
     },
   };
@@ -671,7 +1082,70 @@ $$("#runlog p").forEach((p, i) => (p.style.transitionDelay = `${0.3 + i * 0.28}s
 })();
 
 /* =========================================================
-   Copy email
+   CASE FILES: tabs + a pipeline you can click through.
+   The first time a case shows up, its DAG "runs" once.
+   ========================================================= */
+(function caseFiles() {
+  const tabs = $$(".cases__tab");
+  const panels = $$(".case");
+
+  panels.forEach((panel) => {
+    const items = $$(".dag li", panel);
+    const note = $(".case__note", panel);
+    panel.k = 0;
+    panel.show = (k) => {
+      panel.k = k;
+      items.forEach((li, j) => {
+        li.classList.toggle("is-active", j === k);
+        li.classList.toggle("is-done", j < k);
+      });
+      const node = items[k];
+      note.innerHTML = `<b>${esc($("i", node).textContent)}</b>${$(".dag__note", node).innerHTML}`;
+    };
+    items.forEach((li, k) =>
+      $(".dag__node", li).addEventListener("click", () => {
+        panel.runId = null; // a click takes over from the auto-run
+        panel.show(k);
+      })
+    );
+    panel.show(0);
+  });
+
+  async function run(panel) {
+    if (reduceMotion || panel.ran) return;
+    panel.ran = true;
+    const id = (panel.runId = {});
+    const n = $$(".dag li", panel).length;
+    for (let k = 0; k < n; k++) {
+      if (panel.runId !== id) return;
+      panel.show(k);
+      await sleep(1700);
+    }
+  }
+
+  function select(i, focus) {
+    tabs.forEach((tab, j) => {
+      tab.setAttribute("aria-selected", String(j === i));
+      tab.tabIndex = j === i ? 0 : -1;
+    });
+    panels.forEach((p, j) => (p.hidden = j !== i));
+    if (focus) tabs[i].focus();
+    run(panels[i]);
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => select(i));
+    tab.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      select((i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length, true);
+    });
+  });
+  onFirstView($(".cases"), () => run(panels[0]), 0.35);
+  document.addEventListener("langchange", () => panels.forEach((p) => p.show(p.k)));
+})();
+
+/* =========================================================
+   Toast (used by the llama easter egg)
    ========================================================= */
 const toast = $("#toast");
 let toastTimer;
@@ -681,14 +1155,6 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove("is-on"), 2200);
 }
-$("#copy-email").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText("inbox.sanu@gmail.com");
-    showToast("✓ copied · the llama approves 🦙");
-  } catch {
-    showToast("inbox.sanu@gmail.com");
-  }
-});
 
 /* =========================================================
    🦙 Footer pasture: a llama wanders; click it for a fact
@@ -706,7 +1172,7 @@ $("#copy-email").addEventListener("click", async () => {
     "No llamas were harmed in the cleaning of this data.",
     "Fun fact: a llama never ships to prod on a Friday.",
     "Psst. Type “llama” anywhere on the page.",
-  ];
+  ].map((f, i) => () => t(`llama.f${i}`, f));
   let factIdx = Math.floor(Math.random() * facts.length);
   let x = 40;
   let target = 40;
@@ -750,7 +1216,7 @@ $("#copy-email").addEventListener("click", async () => {
     talking = true;
     btn.classList.remove("is-walking");
     btn.classList.add("is-humming");
-    bubble.textContent = facts[factIdx++ % facts.length];
+    bubble.textContent = facts[factIdx++ % facts.length]();
     bubble.classList.toggle("is-right", x > field.clientWidth - 280);
     bubble.classList.add("is-on");
     clearTimeout(hideTimer);
@@ -766,7 +1232,14 @@ $("#copy-email").addEventListener("click", async () => {
 })();
 
 /* =========================================================
-   🦙 Secret: type "llama" anywhere → stampede
+   🦙 Secret: type "llama" anywhere → a stampede.
+   Every herd is different: coats, sizes, ornaments, babies (crias)
+   running next to a parent, and the odd golden llama.
+   Realism notes:
+   - legs have a hip and a knee, and gallop in a rotary pattern
+   - stride time is computed from size and speed, so hooves move at
+     ground speed while planted (no moonwalking)
+   - nearer llamas are bigger, lower on screen and faster (parallax)
    ========================================================= */
 (function stampede() {
   let buffer = "";
@@ -780,30 +1253,299 @@ $("#copy-email").addEventListener("click", async () => {
     }
   });
 
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const chance = (p) => Math.random() < p;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  // real llama coats: fur, a darker shade (far side, wool texture), muzzle, foot pads
+  const COATS = [
+    { fur: "#f1ede4", shade: "#d3cbbb", muzzle: "#f7f3ec" }, // white
+    { fur: "#dcc19c", shade: "#bb9c74", muzzle: "#ecdcc6" }, // fawn
+    { fur: "#b07f55", shade: "#8c6140", muzzle: "#cba27f" }, // light brown
+    { fur: "#7b4f35", shade: "#5d3a26", muzzle: "#9c745c" }, // brown
+    { fur: "#4a3326", shade: "#33231a", muzzle: "#6e5546", dark: true }, // dark brown
+    { fur: "#2e2a27", shade: "#1f1c1a", muzzle: "#55504b", dark: true }, // black
+    { fur: "#9b948b", shade: "#7a746c", muzzle: "#bdb7ae" }, // grey
+    { fur: "#a5542f", shade: "#823e20", muzzle: "#c47c5a" }, // red
+  ];
+  const GOLD = { fur: "#e6c27a", shade: "#c49a4c", muzzle: "#f3dfae" };
+  const CLOTH = ["#88c0d0", "#bf616a", "#a3be8c", "#b48ead", "#ebcb8b", "#5e81ac", "#d08770"];
+  const PAD = "#3d3733";
+  let uid = 0;
+
+  // hips in SVG units; knees sit 21 units lower, feet reach the ground at y≈95
+  const LEGS = {
+    hindFar: [25, 57],
+    frontFar: [58, 57],
+    hindNear: [30, 58],
+    frontNear: [63, 58],
+  };
+  const PHASE = {
+    gallop: { hindFar: 0, hindNear: 0.1, frontNear: 0.45, frontFar: 0.55 }, // rotary gallop
+    pace: { hindNear: 0, frontNear: 0, hindFar: 0.5, frontFar: 0.5 }, // llamas pace: same-side legs together
+  };
+
+  function leg(name, gait, upper, lower, hind) {
+    const [x, y] = LEGS[name];
+    const k = y + 21; // knee / hock
+    const w = hind ? 5.2 : 4.4; // hind thighs are broader
+    const delay = `animation-delay:calc(var(--cyc) * ${-PHASE[gait][name]})`;
+    return `<g class="hl-leg hl-${gait}" style="transform-origin:${x}px ${y}px;${delay}">
+      <path d="M${x - w} ${y - 4}C${x - w} ${y + 7} ${x - 2.6} ${k - 6} ${x - 2.1} ${k}L${x + 2.1} ${k}C${x + 2.6} ${k - 6} ${x + w} ${y + 7} ${x + w} ${y - 4}Z" fill="${upper}"/>
+      <g class="hl-shin hl-${gait}" style="transform-origin:${x}px ${k}px;${delay}">
+        <circle cx="${x}" cy="${k}" r="2.2" fill="${lower}"/>
+        <rect x="${x - 1.7}" y="${k}" width="3.4" height="${94 - k}" rx="1.7" fill="${lower}"/>
+        <path d="M${x - 2.2} ${92.6}C${x - 2.7} ${95.2} ${x + 4.8} ${95.6} ${x + 5.4} ${93.7}C${x + 4.8} ${92.2} ${x + 1} ${91.9} ${x - 2.2} ${92.6}Z" fill="${PAD}"/>
+        <path d="M${x + 2.6} ${92.6}l.9 1.9M${x + 4.6} ${92.9}q.9 .3 .8 1.1" stroke="#1d1a18" stroke-width=".45" fill="none" stroke-linecap="round"/>
+      </g>
+    </g>`;
+  }
+
+  const BODY = "M20 47C28 42 46 42 58 43C64 44 68 49 68 55C68 61 64 65 58 65C50 66 40 66 32 64C26 63 18 61 15 55C13 51 15 48 20 47Z";
+  const NECK = "M58 47C60 34 62 24 66 14L75 16C73 26 71 38 69.5 54C66 57 60 55 58 47Z";
+  const HEAD = "M66 14C66 9 70 7 74 8C79 9 84 11 87 14C89 16 89 19 87 21C85 23 81 23 78 22C75 21 72 20 70 21C68 21 66 18 66 14Z";
+  // short curved strokes that read as wool
+  const WOOL = [[24, 50], [31, 47.5], [38, 51], [45, 47.5], [52, 50], [27, 56.5], [35, 57], [43, 55], [50, 57], [57, 53], [62, 47], [64.5, 36], [66, 26], [63.5, 42]];
+
+  function fringe(x0, x1, y, r) {
+    // the long fibre hanging under belly and chest
+    let d = `M${x0} ${y - 1}`;
+    for (let x = x0; x < x1; x += r * 2) d += `q${r} ${r * 1.9} ${r * 2} 0`;
+    return d + "Z";
+  }
+
+  function llamaSvg(o) {
+    const c = o.coat;
+    const id = `hlg${++uid}`;
+    const headFur = o.twoTone || c.fur;
+    const lowNear = o.socks ? "#f3efe7" : c.fur;
+    const lowFar = o.socks ? "#d6cfc2" : c.shade;
+    const g = o.gait;
+    const [c1, c2, c3] = o.cloth;
+    const fr = o.fluffy ? 1.7 : 1.1;
+    let s = `<svg viewBox="6 -6 88 104" aria-hidden="true">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/>
+      </linearGradient></defs>
+      <ellipse class="hl-shadow hl-${g}" cx="42" cy="95.4" rx="28" ry="2.4" fill="rgba(15,18,24,0.3)"/>
+      <g class="hl-bob hl-${g}">
+        <path class="hl-tail" d="M18 49C12 45.5 9.5 48.5 10.5 52.5C12.5 54 16 52 18.5 50.5Z" fill="${c.shade}"/>
+        ${leg("hindFar", g, c.shade, lowFar, true)}
+        ${leg("frontFar", g, c.shade, lowFar, false)}
+        <path d="${BODY}" fill="${c.fur}"/>
+        <path d="${fringe(28, 62, 65.2, fr)}" fill="${c.fur}"/>`;
+    if (o.patches) {
+      s += `<path d="M36 50C40 46 48 47 50 51C51 56 44 59 39 57C35 56 34 53 36 50Z" fill="${o.patches}"/>
+        <path d="M18 50C20 47 25 47 26 51C26 55 21 56 19 54Z" fill="${o.patches}"/>`;
+    }
+    s += `${leg("hindNear", g, c.fur, lowNear, true)}${leg("frontNear", g, c.fur, lowNear, false)}
+        <path d="${BODY}" fill="url(#${id})"/>
+        <path d="${WOOL.slice(0, 10).map(([x, y]) => `M${x} ${y}q1.6 -1.3 3.2 0`).join("")}" stroke="${c.shade}" stroke-width=".7" fill="none" stroke-linecap="round" opacity=".55"/>`;
+    if (o.blanket) {
+      s += `<path d="M32 43.6C40 42.2 47 42.2 54 43.2L55 56.2C47 57.2 40 57.2 31.4 56.2Z" fill="${c1}"/>
+        <path d="M31.8 47.4C40 46.4 47 46.4 54.3 47.2L54.4 49C47 48.3 40 48.3 31.8 49.2Z" fill="${c2}"/>
+        <path d="M31.6 51.6C40 50.8 47 50.8 54.6 51.6L54.7 53.2C47 52.6 40 52.6 31.6 53.4Z" fill="${c3}"/>`;
+      for (let x = 32.4; x < 54.6; x += 1.9) s += `<rect x="${x}" y="56.2" width=".8" height="2.4" rx=".4" fill="${c2}"/>`;
+    } else if (o.bags) {
+      s += `<path d="M34 41.6C40 40.4 46 40.4 52 41.4L52 46.4L34 46.6Z" fill="#9a6e48"/>
+        <rect x="35" y="45" width="15.5" height="13" rx="3" fill="#7f5a3b"/>
+        <rect x="35" y="45" width="15.5" height="4.4" rx="1.8" fill="#9a6e48"/>
+        <rect x="42" y="48.2" width="2" height="2.4" rx=".4" fill="#ebcb8b"/>
+        <path d="M37 45.5l-1 13M48.6 45.5l1 13" stroke="#5f4229" stroke-width=".5"/>`;
+    }
+    // neck and head move together, counter to the body
+    s += `<g class="hl-neck">
+        <path d="${NECK}" fill="${headFur}"/>
+        <path d="${fringe(64, 71, 55, fr)}" fill="${headFur}"/>`;
+    if (o.patches) s += `<path d="M63.8 30C66 26 70 27 70.2 31C70.2 35 66 37 64.4 34Z" fill="${o.patches}"/>`;
+    s += `<path d="${NECK}" fill="url(#${id})" opacity=".7"/>
+        <path d="${WOOL.slice(10).map(([x, y]) => `M${x} ${y}q1.4 -1.1 2.8 0`).join("")}" stroke="${c.shade}" stroke-width=".6" fill="none" stroke-linecap="round" opacity=".5"/>`;
+    if (o.scarf) {
+      s += `<path class="hl-flutter" style="transform-origin:62px 36px" d="M62.5 35L54 37.5L55.2 41.6L63 37.6Z" fill="${c2}"/>
+        <path d="M61.6 33.6L72.4 35.2L72.1 38.6L61.1 37Z" fill="${c1}"/>`;
+    }
+    if (o.bell) {
+      s += `<path d="M60.6 39L71.6 40.6L71.4 42.8L60.2 41.3Z" fill="${c1}"/>
+        <g class="hl-swing" style="transform-origin:71px 42.6px">
+          <rect x="70.6" y="42.6" width=".8" height="1.6" fill="#4c566a"/>
+          <path d="M68.6 47.4Q68.6 44 71 44Q73.4 44 73.4 47.4Z" fill="#ebcb8b" stroke="#b48b3e" stroke-width=".4"/>
+        </g>`;
+    }
+    s += `<g class="hl-head">
+          <g class="hl-ears">
+            <path d="M65 10.5C63.5 6 63.5 1 66 -1.8C67.5 1.5 68.5 6 68.5 10Z" fill="${c.shade}"/>
+            <path d="M67.5 10C66.5 5 67 0 70.5 -2.5C71.5 1 72 5 71.5 9.5Z" fill="${headFur}"/>
+            <path d="M68.6 8.6C68.2 5 68.6 1.6 70.2 -.4" stroke="${c.shade}" stroke-width=".7" fill="none" opacity=".7"/>`;
+    if (o.tassels) {
+      s += `<g class="hl-swing" style="transform-origin:70.8px 1px">
+              <path d="M70.8 1L72.6 7.6" stroke="${c2}" stroke-width=".6"/>
+              <circle cx="72.8" cy="8.8" r="1.7" fill="${c1}"/><circle cx="71.3" cy="7.8" r="1.2" fill="${c2}"/><circle cx="74.2" cy="7.9" r="1.2" fill="${c3}"/>
+            </g>`;
+    }
+    s += `</g>
+          <path d="${HEAD}" fill="${headFur}"/>
+          <path d="M80 14.5C83 13 88 14 88.4 17.5C88.6 20.5 85 22.6 81.5 21.8C79 21.2 78.4 16 80 14.5Z" fill="${c.muzzle}"/>
+          <path d="${HEAD}" fill="url(#${id})" opacity=".6"/>`;
+    if (c.dark) s += `<ellipse cx="76.5" cy="13" rx="2.6" ry="1.9" fill="${c.muzzle}" opacity=".8"/>`;
+    s += `<path d="M74.6 13.2C75.4 11.8 77.6 11.6 78.4 12.9C77.6 14.3 75.6 14.5 74.6 13.2Z" fill="#17130f"/>
+          <circle cx="77.4" cy="12.6" r=".5" fill="#fff" opacity=".9"/>
+          <path d="M75 12.3l-.7 -1M76 11.8l-.3 -1.1M77.2 11.7l.1 -1.1" stroke="#17130f" stroke-width=".35" stroke-linecap="round"/>
+          <path d="M85.6 15.6q1 .3 1.3 1.3" stroke="#2a2420" stroke-width=".55" fill="none" stroke-linecap="round"/>
+          <path d="M87.6 19.6q-1.9 .9 -4.2 .3M87.5 19.7v1.3" stroke="#2a2420" stroke-width=".45" fill="none" stroke-linecap="round"/>`;
+    if (o.flower) {
+      s += `<g>${[0, 72, 144, 216, 288]
+        .map((a) => `<circle cx="${73.2 + 1.3 * Math.cos((a * Math.PI) / 180)}" cy="${7.6 + 1.3 * Math.sin((a * Math.PI) / 180)}" r="1.05" fill="${c1}"/>`)
+        .join("")}<circle cx="73.2" cy="7.6" r=".75" fill="#ebcb8b"/></g>`;
+    }
+    if (o.crown) {
+      s += `<path d="M63.5 7.5L64.5 3L66.5 5.5L68 2L69.5 5.5L71.5 3L72.5 7.5Z" fill="#ebcb8b" stroke="#c28a3a" stroke-width=".4"/>`;
+    }
+    s += `</g></g></g></svg>`;
+    return s;
+  }
+
+  function randomLlama() {
+    const coat = pick(COATS);
+    const o = { coat, cloth: [pick(CLOTH), pick(CLOTH), pick(CLOTH)] };
+    const look = Math.random();
+    if (look < 0.15) o.patches = pick(COATS.filter((x) => x !== coat)).fur;
+    else if (look < 0.28) o.twoTone = pick(COATS.filter((x) => x !== coat)).fur;
+    else if (look < 0.4) o.socks = true;
+    o.fluffy = chance(0.3);
+    if (chance(0.45)) o.blanket = true;
+    else if (chance(0.25)) o.bags = true;
+    o.tassels = chance(0.45);
+    o.bell = chance(0.2);
+    o.scarf = !o.bell && chance(0.15);
+    o.flower = !o.tassels && chance(0.15);
+    return o;
+  }
+
+  // a puff of dust kicked up by the back hooves: it trails a little behind
+  // and fades within half a second, so there is never dust without a llama
+  function dust(runner, size, speed, dir) {
+    const p = document.createElement("span");
+    p.className = "hl-dust";
+    p.style.cssText = `width:${size * 0.24}px;height:${size * 0.24}px;${dir > 0 ? "left" : "right"}:14%`;
+    runner.prepend(p);
+    p.animate(
+      [
+        { transform: "translate(0, 0) scale(0.4)", opacity: 0.55 },
+        { transform: `translate(${-dir * speed * 0.16}px, ${-size * 0.08}px) scale(1.4)`, opacity: 0 },
+      ],
+      { duration: 450, easing: "cubic-bezier(.2,.7,.4,1)" }
+    ).onfinish = () => p.remove();
+  }
+
   function run() {
-    showToast("🦙 Stampede! You found the secret llamas.");
-    if (busy || reduceMotion) return;
+    if (busy || reduceMotion) {
+      showToast(t("toast.stampede", "🦙 Stampede! You found the secret llamas."));
+      return;
+    }
     busy = true;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const unit = clamp(W / 1200, 0.55, 1.15); // smaller herd on phones
+    const dir = chance(0.5) ? 1 : -1;
+    const golden = chance(0.1);
+    showToast(golden ? t("toast.golden", "🦙 Stampede! …and was that a golden llama? ✨") : t("toast.stampede", "🦙 Stampede! You found the secret llamas."));
+
     const herd = document.createElement("div");
     herd.className = "stampede";
     herd.setAttribute("aria-hidden", "true");
-    let longest = 0;
-    for (let i = 0; i < 12; i++) {
-      const size = 34 + Math.random() * 56;
-      const dur = 2.6 + Math.random() * 2.6;
-      const delay = Math.random() * 1.6;
-      longest = Math.max(longest, dur + delay);
-      const runner = document.createElement("div");
-      runner.className = "runner is-walking is-running";
-      runner.style.cssText = `width:${size}px;bottom:${4 + Math.random() * 38}vh;animation-duration:${dur}s;animation-delay:${delay}s;z-index:${Math.round(size)}`;
-      runner.appendChild(makeLlama(document.createElement("span")));
-      herd.appendChild(runner);
+
+    // adults: z = depth (0 far … 1 near)
+    const n = Math.round(rand(12, 17) * (W < 640 ? 0.65 : 1));
+    const members = Array.from({ length: n }, () => {
+      const z = Math.random();
+      const pace = z < 0.5 && chance(0.25);
+      return {
+        z,
+        look: randomLlama(),
+        size: (50 + 95 * z) * unit * rand(0.9, 1.1),
+        speed: (150 + 240 * z) * unit * rand(0.93, 1.07) * (pace ? 0.7 : 1),
+        gait: pace ? "pace" : "gallop",
+        start: Math.pow(Math.random(), 1.4) * 2.6, // most of the herd early, a few stragglers
+        bottom: 2 + (1 - z) * 26,
+      };
+    });
+    if (golden) {
+      const m = members.reduce((a, b) => (Math.abs(b.z - 0.7) < Math.abs(a.z - 0.7) ? b : a));
+      Object.assign(m.look, { coat: GOLD, crown: true, twoTone: null, patches: null, socks: false });
+      m.golden = true;
     }
+    // crias: little ones keeping up with a parent
+    members
+      .filter((m) => m.z > 0.35 && m.gait === "gallop")
+      .slice(0, Math.round(rand(2, 4)))
+      .forEach((parent) => {
+        const look = randomLlama();
+        look.coat = chance(0.6) ? parent.look.coat : look.coat;
+        look.bags = look.bell = false;
+        members.push({
+          ...parent,
+          z: parent.z + 0.01,
+          look,
+          size: parent.size * rand(0.5, 0.58),
+          start: parent.start + rand(-0.25, 0.3),
+          bottom: parent.bottom - 1.2,
+          golden: false,
+        });
+      });
+
+    let longest = 0;
+    const timers = [];
+    members.forEach((m) => {
+      const S = m.size;
+      // stride time so planted hooves move exactly at ground speed
+      const cyc = clamp(((m.gait === "gallop" ? 0.98 : 0.54) * S) / m.speed, 0.22, 0.85);
+      const runner = document.createElement("div");
+      runner.className = "hl-runner" + (m.z < 0.35 ? " hl-far" : "") + (m.golden ? " hl-golden" : "");
+      runner.style.cssText = `width:${S}px;bottom:${m.bottom}vh;z-index:${Math.round(m.z * 100) + 1};--cyc:${cyc.toFixed(3)}s`;
+      const leap = document.createElement("div");
+      leap.className = "hl-leap";
+      leap.innerHTML = llamaSvg({ ...m.look, gait: m.gait });
+      if (dir < 0) leap.firstElementChild.style.transform = "scaleX(-1)";
+      runner.appendChild(leap);
+      herd.appendChild(runner);
+
+      const x0 = dir > 0 ? -S - 40 : W + 40;
+      const x1 = dir > 0 ? W + 40 : -S - 40;
+      const dur = (Math.abs(x1 - x0) / m.speed) * 1000;
+      const delay = m.start * 1000;
+      runner.animate([{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], {
+        duration: dur,
+        delay,
+        easing: "linear",
+        fill: "both",
+      });
+      // a few show-offs leap once mid-run
+      if (chance(0.3) && m.gait === "gallop") {
+        leap.animate(
+          [
+            { transform: "translateY(0) rotate(0deg)" },
+            { transform: `translateY(${-S * 0.3}px) rotate(${-dir * 6}deg)`, offset: 0.45, easing: "ease-in" },
+            { transform: "translateY(0) rotate(0deg)" },
+          ],
+          { duration: cyc * 1700, delay: delay + dur * rand(0.25, 0.6), easing: "ease-out" }
+        );
+      }
+      if (m.z > 0.3) {
+        const startDust = setTimeout(() => {
+          timers.push(setInterval(() => dust(runner, S, m.speed, dir), cyc * 1000));
+        }, delay);
+        timers.push(startDust);
+      }
+      longest = Math.max(longest, delay + dur);
+    });
+
     document.body.appendChild(herd);
     setTimeout(() => {
+      timers.forEach((id) => (clearTimeout(id), clearInterval(id)));
       herd.remove();
       busy = false;
-    }, (longest + 0.5) * 1000);
+    }, longest + 1000);
   }
 })();
 
@@ -815,3 +1557,6 @@ console.log(
   "color:#88c0d0;font:14px monospace",
   "color:#a3be8c;font:12px monospace"
 );
+
+// last: switch to the saved language once every module has its English text
+applyLang();
