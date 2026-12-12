@@ -1507,6 +1507,18 @@ h3 {
   font-size: 0.68rem;
   color: var(--fainter);
 }
+/* phones have no keyboard: show the tap hint instead */
+.hint--touch {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .hint--keys {
+    display: none;
+  }
+  .hint--touch {
+    display: inline;
+  }
+}
 .pasture {
   position: relative;
   max-width: var(--max);

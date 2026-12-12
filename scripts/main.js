@@ -1173,6 +1173,9 @@ function showToast(msg) {
     "Fun fact: a llama never ships to prod on a Friday.",
     "Psst. Type “llama” anywhere on the page.",
   ].map((f, i) => () => t(`llama.f${i}`, f));
+  const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  if (touch) facts[7] = () => t("llama.f7t", "Psst. Tap me 5 times, fast.");
+  let taps = [];
   let factIdx = Math.floor(Math.random() * facts.length);
   let x = 40;
   let target = 40;
@@ -1216,7 +1219,15 @@ function showToast(msg) {
     talking = true;
     btn.classList.remove("is-walking");
     btn.classList.add("is-humming");
-    bubble.textContent = facts[factIdx++ % facts.length]();
+    const now = Date.now();
+    taps = taps.filter((t0) => now - t0 < 3000).concat(now);
+    if (taps.length >= 5) {
+      taps = [];
+      bubble.textContent = t("llama.call", "Hmmmm! 🎵 (that's llama for “everyone, run!”)");
+      startStampede();
+    } else {
+      bubble.textContent = facts[factIdx++ % facts.length]();
+    }
     bubble.classList.toggle("is-right", x > field.clientWidth - 280);
     bubble.classList.add("is-on");
     clearTimeout(hideTimer);
@@ -1241,7 +1252,7 @@ function showToast(msg) {
      ground speed while planted (no moonwalking)
    - nearer llamas are bigger, lower on screen and faster (parallax)
    ========================================================= */
-(function stampede() {
+const startStampede = (function stampede() {
   let buffer = "";
   let busy = false;
   document.addEventListener("keydown", (e) => {
@@ -1547,7 +1558,15 @@ function showToast(msg) {
       busy = false;
     }, longest + 1000);
   }
+
+  // shareable: brownllama.github.io/#stampede
+  const fromLink = () => location.hash === "#stampede" && setTimeout(run, 700);
+  window.addEventListener("hashchange", fromLink);
+  fromLink();
+
+  return run;
 })();
+
 
 /* =========================================================
    For the curious ones who open DevTools
